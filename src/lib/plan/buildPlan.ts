@@ -105,8 +105,12 @@ export function buildPlan(pack: CoursePack, totalDays: number): PlanDay[] {
     const byWeight = blocks
       .slice()
       .sort((a, b) => blockWeight(b, weak) - blockWeight(a, weak));
-    for (let i = 0; i < spare; i++) {
-      dayBlocks.push([byWeight[i % byWeight.length]]); // review day (re-covers block)
+    // Guard: a quiz-only pack has no blocks — skip review-day padding so we
+    // never index an empty array (i % 0 → NaN → undefined block).
+    if (byWeight.length > 0) {
+      for (let i = 0; i < spare; i++) {
+        dayBlocks.push([byWeight[i % byWeight.length]]); // review day (re-covers block)
+      }
     }
   } else {
     dayBlocks = partitionBlocks(blocks, learnDays, weak);
