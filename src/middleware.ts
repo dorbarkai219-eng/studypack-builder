@@ -16,6 +16,8 @@ const isPublic = createRouteMatcher([
   "/plan/(.*)",
   "/verify/(.*)",
   "/practice/(.*)",
+  "/flashcards/(.*)",
+  "/quiz/(.*)",
   "/join/(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
