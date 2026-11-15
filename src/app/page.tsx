@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { listPacks } from "@/lib/coursepack/registry";
+import { listPacks, listMockPackIds } from "@/lib/coursepack/registry";
 import { daysUntil } from "@/lib/date";
 import { buildCards } from "@/lib/flashcards/buildCards";
-import { AuthHeaderControls } from "@/components/auth/AuthHeaderControls";
 import { PackProgress } from "@/components/home/PackProgress";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { SiteHeader } from "@/components/home/SiteHeader";
+import { Landing } from "@/components/home/Landing";
 
 const FEATURES = [
   {
@@ -36,6 +36,21 @@ const FEATURES = [
 export default async function Home() {
   const packs = await listPacks();
 
+  // A visitor whose only "packs" are the baked-in demos has never used the
+  // product — showing them a shelf of someone else's courses answers none
+  // of their questions. They get the landing; the demo packs stay one click
+  // away inside it. Anyone with a pack of their own gets the dashboard.
+  const mockIds = new Set(listMockPackIds());
+  const own = packs.filter((p) => !mockIds.has(p.course.id));
+  if (own.length === 0) {
+    return (
+      <div className="min-h-dvh">
+        <SiteHeader variant="landing" />
+        <Landing demoPacks={packs} />
+      </div>
+    );
+  }
+
   // Sort by soonest upcoming exam; the nearest one anchors the "today" card.
   const sorted = [...packs].sort((a, b) => {
     const da = daysUntil(a.course.examDate);
@@ -54,36 +69,7 @@ export default async function Home() {
 
   return (
     <div className="min-h-dvh">
-      {/* ── Top nav ─────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-20 border-b-2 border-ink bg-canvas/90 backdrop-blur">
-        <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-ink bg-navy text-paper shadow-[2px_2px_0_0_var(--color-ink)]">
-              ⚡
-            </span>
-            <span className="text-lg font-black tracking-tight text-ink">
-              סטאדיפאק
-            </span>
-          </Link>
-
-          <div className="ms-auto flex items-center gap-2">
-            {focus && (
-              <span className="nb-pill hidden text-xs sm:inline-flex">
-                <span aria-hidden>🔥</span>
-                {focusDays} ימים למבחן הקרוב
-              </span>
-            )}
-            <Link href="/classes" className="nb-btn px-3 py-1.5 text-sm">
-              כיתות
-            </Link>
-            <ThemeToggle />
-            <AuthHeaderControls />
-            <Link href="/ingest" className="nb-btn nb-btn-primary px-3 py-1.5 text-sm">
-              + חבילה חדשה
-            </Link>
-          </div>
-        </nav>
-      </header>
+      <SiteHeader countdown={focus ? { days: focusDays } : null} />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         {/* ── "What's left today" dark plate ────────────────────────────── */}

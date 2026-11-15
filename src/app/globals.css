@@ -507,3 +507,199 @@ a,
   font-weight: 700;
   letter-spacing: 0.05em;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LANDING — first-impression surface (marketing page only)
+   Everything below is additive: no existing selector changes behaviour.
+   Motion is opt-out via prefers-reduced-motion at the bottom of the block.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Graph-paper backdrop — reads as "study notes" without competing with
+   the cards on top. Uses ink at low alpha so it inverts with the theme. */
+.nb-paper-grid {
+  position: relative;
+  background-image:
+    linear-gradient(
+      to left,
+      color-mix(in oklab, var(--color-ink) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-ink) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 28px 28px;
+}
+/* Fades the grid out toward the bottom so the section edge isn't a hard cut. */
+.nb-paper-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 45%,
+    var(--color-canvas) 100%
+  );
+}
+.nb-paper-grid > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Oversized hero CTA. */
+.nb-btn-xl {
+  padding: 0.85rem 1.6rem;
+  font-size: 1.05rem;
+  border-radius: 16px;
+  box-shadow: 4px 5px 0 0 var(--color-ink);
+}
+.nb-btn-xl:not(:disabled):active {
+  transform: translate(4px, 5px);
+}
+
+/* Rotated "sticker" badge — the one place a tilt is allowed. */
+.nb-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 10px;
+  background: var(--color-lime);
+  color: var(--color-lime-ink);
+  padding: 0.25rem 0.7rem;
+  font-weight: 900;
+  font-size: 0.75rem;
+  box-shadow: 3px 3px 0 0 var(--color-ink);
+  transform: rotate(-2.5deg);
+}
+
+/* Demo tab bar — segmented control in the neo-brutalist idiom. */
+.nb-tab {
+  border: 2px solid var(--color-ink);
+  border-radius: 11px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0.4rem 0.85rem;
+  font-weight: 800;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+.nb-tab[aria-selected="true"] {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  box-shadow: 3px 3px 0 0 var(--color-orange);
+}
+
+/* Scroll-reveal. Elements start hidden ONLY once JS has marked the root,
+   so a no-JS / crawler render shows everything (no blank page risk). */
+[data-reveal-root] .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+[data-reveal-root] .reveal.reveal-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 520ms cubic-bezier(0.2, 0.65, 0.25, 1),
+    transform 520ms cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+/* Slow vertical drift for the stacked artifact preview. */
+@keyframes nb-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.animate-float {
+  animation: nb-float 5.5s ease-in-out infinite;
+}
+/* Hold still while the user is actually using what's inside it. */
+.animate-float:hover,
+.animate-float:focus-within {
+  animation-play-state: paused;
+}
+
+/* Panel swap inside the live demo. */
+@keyframes nb-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-panel-in {
+  animation: nb-panel-in 280ms cubic-bezier(0.2, 0.65, 0.25, 1) both;
+}
+
+/* Counting-up hero numeral gets a single pop on mount. */
+@keyframes nb-pop {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-pop {
+  animation: nb-pop 460ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* Edge-to-edge ticker of what a pack contains. Duplicate the list in the
+   markup so the -50% translate loops seamlessly. */
+.nb-ticker {
+  overflow: hidden;
+  border-block: 2px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+.nb-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: nb-ticker 32s linear infinite;
+}
+@keyframes nb-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.nb-ticker:hover .nb-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-pop,
+  .animate-panel-in,
+  .nb-ticker-track {
+    animation: none;
+  }
+  [data-reveal-root] .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal-root] .reveal.reveal-in {
+    transition: none;
+  }
+}

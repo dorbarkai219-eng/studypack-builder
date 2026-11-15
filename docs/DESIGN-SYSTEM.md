@@ -48,6 +48,26 @@
 
 ---
 
+## Primitives של דף הנחיתה
+
+מחלקות שמשמשות **רק** את דף הנחיתה (`src/components/home/Landing.tsx`). כולן תוספתיות — לא משנות אף סלקטור קיים.
+
+| Class | מתי | הערות |
+|---|---|---|
+| `.nb-paper-grid` | רקע ה-hero | רשת "נייר משבצות" ב-ink בשקיפות נמוכה, מתהפכת עם הנושא; דוהה ל-canvas בתחתית |
+| `.nb-btn-xl` | CTA ראשי בלבד | לצד `.nb-btn`; padding וצל גדולים יותר |
+| `.nb-sticker` | תגית מוטה אחת בעמוד | המקום היחיד שמותרת בו הטיה |
+| `.nb-tab` | בורר הדוגמה החיה | הטאב הפעיל נקבע לפי `aria-selected="true"`, לא לפי class |
+| `.nb-ticker` + `.nb-ticker-track` | רצועת "מה מקבלים" | הרשימה חייבת להופיע **פעמיים** במארקאפ כדי שה-`-50%` ילופף חלק; נעצרת ב-hover |
+| `.reveal` | חשיפה בגלילה | פועל רק בתוך `<Reveal>` (שמסמן `data-reveal-root`) — בלי JS הכל נשאר גלוי |
+| `.animate-float` / `.animate-pop` / `.animate-panel-in` | מוטיון עדין | ה-float נעצר ב-hover/focus-within כדי לא להפריע לאינטראקציה |
+
+כל האנימציות מכובות תחת `prefers-reduced-motion: reduce` בבלוק שבסוף `globals.css`.
+
+**רכיבים משותפים חדשים:** `SiteHeader` (נאבגשן אחד ל-landing ול-dashboard, `variant="landing" | "app"`) ו-`Logo`/`LogoMark` (החליפו את האמוג'י ⚡ — לא לחזור לאמוג'י בכותרת).
+
+---
+
 ## סקאלת radius / shadow
 
 - **Radius:** כרטיס גדול 22–26px · קופסה 16px · כפתור 13px · pill מלא. להימנע מ-`rounded-md` (6px) שלא תואם לסקאלה.

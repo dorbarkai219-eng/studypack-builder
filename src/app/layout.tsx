@@ -14,10 +14,57 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/**
+ * Absolute base for OG/canonical URLs. Vercel injects VERCEL_URL per
+ * deployment; NEXT_PUBLIC_SITE_URL wins when a custom domain is attached.
+ */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000");
+
+const TITLE = "סטאדיפאק — החומר של הקורס נכנס, ערכת מבחן שלמה יוצאת";
+const DESCRIPTION =
+  "מעלים מצגות, תרגילים ומבחנים ישנים — ומקבלים דף נוסחאות להדפסה, מצגת לימוד, תכנית יומית עד המבחן וכרטיסיות. הכל מהחומר שלך בלבד, בעברית, עם נוסחאות שלא נשברות.";
+
 export const metadata: Metadata = {
-  title: "סטאדיפאק — ערכת הכנה למבחן מהחומר שלך",
-  description:
-    "מערכת לבניית ערכות הכנה למבחן מחומרי הקורס שלך — דף נוסחאות, מצגת לימוד, תכנית יומית, ותרגול עם משוב AI. עברית, RTL, וחינם להתחיל.",
+  metadataBase: new URL(siteUrl),
+  title: { default: TITLE, template: "%s · סטאדיפאק" },
+  description: DESCRIPTION,
+  applicationName: "סטאדיפאק",
+  keywords: [
+    "הכנה למבחן",
+    "דף נוסחאות",
+    "סיכום קורס",
+    "תכנית לימודים",
+    "כרטיסיות",
+    "סטודנטים",
+  ],
+  // A link pasted into a class WhatsApp group is the main distribution
+  // channel — the preview card has to carry the promise on its own.
+  openGraph: {
+    type: "website",
+    locale: "he_IL",
+    siteName: "סטאדיפאק",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: siteUrl,
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "סטאדיפאק — דף נוסחאות, מצגת, תכנית יומית וכרטיסיות מהחומר של הקורס",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/og.png"],
+  },
 };
 
 /**
