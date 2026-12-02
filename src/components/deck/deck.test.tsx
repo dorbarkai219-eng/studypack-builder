@@ -1,10 +1,14 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { DeckViewer } from "./DeckViewer";
 import { hebrewFinancePack } from "@/lib/coursepack/mocks/hebrew-finance";
 import { englishBiologyPack } from "@/lib/coursepack/mocks/english-biology";
 
 describe("DeckViewer navigation", () => {
+  // DeckViewer persists the current slide in localStorage; without a reset
+  // the "End" test leaks slide N into the next test.
+  beforeEach(() => localStorage.clear());
+
   it("renders the title slide first with counter 1 / N", () => {
     render(<DeckViewer pack={englishBiologyPack} />);
     expect(screen.getByText(/^1 \//)).toBeInTheDocument();

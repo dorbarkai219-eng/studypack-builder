@@ -1,9 +1,81 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { CoursePack } from "@/lib/coursepack/schema";
+import type { CoursePack, QuizQuestion } from "@/lib/coursepack/schema";
 import { makeLabels } from "@/lib/i18n/labels";
+import { questionBlockId } from "@/lib/learner/topics";
+import { hasSeen, newEventId, recordEvents, tagError, loadLearner } from "@/lib/learner/store";
+import type { ErrorType } from "@/lib/learner/types";
+import { ERROR_EN, ERROR_HE } from "@/lib/learner/plan";
+import { OriginBadge } from "@/components/learn/OriginBadge";
+
+/** Build + persist one quiz answer as a learning event; returns its id. */
+function recordQuizAnswer(
+  pack: CoursePack,
+  q: QuizQuestion,
+  score: number,
+  selfRated: boolean,
+  shownAt: number,
+): string {
+  const id = newEventId();
+  const now = Date.now();
+  recordEvents(pack.course.id, [
+    {
+      id,
+      packId: pack.course.id,
+      ts: now,
+      kind: "quiz",
+      itemId: q.id,
+      blockId: questionBlockId(pack, q),
+      score,
+      assisted: false,
+      selfRated,
+      novel: !hasSeen(pack.course.id, q.id),
+      timed: false,
+      durationMs: shownAt ? now - shownAt : undefined,
+    },
+  ]);
+  return id;
+}
+
+/** Error causes a student can tag in one tap after a miss (spec §10). */
+const QUICK_CAUSES: ErrorType[] = ["concept", "misread", "prerequisite", "formula", "guess", "time"];
+
+/**
+ * Pick the session's questions from the URL (read client-side so the page
+ * stays statically generated):
+ *   ?block=C          → only questions that assess block C (targeted practice)
+ *   ?mode=diagnostic  → up to 8, interleaved across topics, unseen first
+ */
+function selectQuestions(pack: CoursePack, search: string): { qs: QuizQuestion[]; label: string | null } {
+  const params = new URLSearchParams(search);
+  const block = params.get("block");
+  const mode = params.get("mode");
+  const isHe = pack.course.outputLanguage === "he";
+  if (block) {
+    const qs = pack.quiz.filter((q) => questionBlockId(pack, q) === block);
+    const title = pack.blocks.find((b) => b.id === block)?.title ?? block;
+    if (qs.length) return { qs, label: `${isHe ? "תרגול ממוקד" : "Targeted"} · ${title}` };
+  }
+  if (mode === "diagnostic") {
+    const seen = new Set(loadLearner(pack.course.id).events.map((e) => e.itemId));
+    const groups = new Map<string, QuizQuestion[]>();
+    for (const q of pack.quiz) {
+      const k = questionBlockId(pack, q) ?? q.topic ?? "_";
+      const arr = groups.get(k) ?? [];
+      arr.push(q);
+      groups.set(k, arr);
+    }
+    for (const arr of groups.values()) arr.sort((a, b) => Number(seen.has(a.id)) - Number(seen.has(b.id)));
+    const out: QuizQuestion[] = [];
+    const lists = [...groups.values()];
+    for (let round = 0; out.length < 8 && lists.some((l) => l.length > round); round++)
+      for (const l of lists) if (l[round] && out.length < 8) out.push(l[round]);
+    return { qs: out, label: isHe ? "אבחון פתיחה · שאלות מעורבות" : "Diagnostic · mixed questions" };
+  }
+  return { qs: pack.quiz, label: null };
+}
 
 /**
  * QuizView — a self-checkable exam quiz (no AI, no cost). `choice` questions
@@ -14,7 +86,20 @@ import { makeLabels } from "@/lib/i18n/labels";
 export function QuizView({ pack }: { pack: CoursePack }) {
   const t = makeLabels(pack.course.outputLanguage);
   const dir = pack.course.direction;
-  const questions = pack.quiz;
+  const isHe = pack.course.outputLanguage === "he";
+  const [questions, setQuestions] = useState<QuizQuestion[]>(pack.quiz);
+  const [sessionLabel, setSessionLabel] = useState<string | null>(null);
+  const shownAt = useRef<number>(0);
+  const [lastEventId, setLastEventId] = useState<string | null>(null);
+  const [cause, setCause] = useState<ErrorType | null>(null);
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    const { qs, label } = selectQuestions(pack, window.location.search);
+    setQuestions(qs);
+    setSessionLabel(label);
+  }, [pack]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const [i, setI] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -22,6 +107,11 @@ export function QuizView({ pack }: { pack: CoursePack }) {
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
   const [finished, setFinished] = useState(false);
+
+  // Start the per-question clock whenever a new question is shown.
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, [i, questions]);
 
   if (questions.length === 0) {
     return (
@@ -36,25 +126,42 @@ export function QuizView({ pack }: { pack: CoursePack }) {
     );
   }
 
-  const q = questions[i];
+  const q = questions[Math.min(i, questions.length - 1)];
   const total = questions.length;
   const pct = Math.round((i / total) * 100);
+
+  /** Every answer becomes evidence in the learner model (single source of truth). */
+  function record(score: number, selfRated: boolean) {
+    const id = recordQuizAnswer(pack, q, score, selfRated, shownAt.current);
+    setLastEventId(id);
+    setCause(null);
+  }
 
   function pickOption(idx: number) {
     if (selected !== null) return;
     setSelected(idx);
     setAnswered((a) => a + 1);
     if (idx === q.correct) setScore((s) => s + 1);
+    record(idx === q.correct ? 1 : 0, false);
+  }
+
+  function pickCause(c: ErrorType) {
+    if (!lastEventId) return;
+    const next = cause === c ? null : c;
+    setCause(next);
+    tagError(pack.course.id, lastEventId, next ?? undefined);
   }
 
   function advance() {
     setSelected(null);
     setRevealed(false);
+    setCause(null);
     if (i + 1 >= total) setFinished(true);
     else setI((n) => n + 1);
   }
 
   function selfMark(knew: boolean) {
+    record(knew ? 1 : 0, true);
     setAnswered((a) => a + 1);
     if (knew) setScore((s) => s + 1);
     advance();
@@ -94,10 +201,14 @@ export function QuizView({ pack }: { pack: CoursePack }) {
           </h1>
           {!finished && (
             <p className="m-0 text-xs text-muted">
+              {sessionLabel ? `${sessionLabel} · ` : ""}
               {i + 1} / {total} · {t("score")}: {score}/{answered}
             </p>
           )}
         </div>
+        <Link href={`/learn/${pack.course.id}`} className="nb-btn nb-btn-primary shrink-0 px-2.5 py-1 text-xs">
+          {isHe ? "מרכז הלמידה" : "Learning center"}
+        </Link>
         <Link href={`/flashcards/${pack.course.id}`} className="nb-btn nb-btn-lime shrink-0 px-2.5 py-1 text-xs">
           {t("flashcards")}
         </Link>
@@ -121,6 +232,9 @@ export function QuizView({ pack }: { pack: CoursePack }) {
               <button type="button" onClick={restart} className="nb-btn nb-btn-primary px-4 py-2 text-sm">
                 {t("studyAgain")}
               </button>
+              <Link href={`/learn/${pack.course.id}`} className="nb-btn nb-btn-lime px-4 py-2 text-sm">
+                {isHe ? "מה עכשיו? ←" : "What next? →"}
+              </Link>
               <Link href={`/cheatsheet/${pack.course.id}`} className="nb-btn px-4 py-2 text-sm">
                 {t("cheatSheet")}
               </Link>
@@ -129,9 +243,12 @@ export function QuizView({ pack }: { pack: CoursePack }) {
         ) : (
           <div className="w-full max-w-xl">
             <div className="nb-card p-5">
-              {q.topic && (
-                <span className="nb-pill nb-pill-blue text-[11px]">{q.topic}</span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {q.topic && (
+                  <span className="nb-pill nb-pill-blue text-[11px]">{q.topic}</span>
+                )}
+                <OriginBadge origin={q.origin} isHe={isHe} />
+              </div>
               <p className="m-0 mt-3 text-lg font-bold leading-snug text-ink">{q.prompt}</p>
 
               {/* choice question */}
@@ -203,6 +320,28 @@ export function QuizView({ pack }: { pack: CoursePack }) {
                     {selected === q.correct ? t("correct") : t("incorrect")}{" "}
                   </span>
                   <span className="text-ink">{q.answer}</span>
+                </div>
+              )}
+
+              {/* one-tap error diagnosis after a miss — feeds the learner model */}
+              {q.kind === "choice" && selected !== null && selected !== q.correct && (
+                <div className="mt-3" role="group" aria-label={isHe ? "סיבת הטעות" : "Cause of the mistake"}>
+                  <p className="m-0 text-xs font-bold text-muted">
+                    {isHe ? "למה לדעתך טעית? (לא חובה — עוזר לכוון את התרגול)" : "Why do you think you missed it? (optional)"}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {QUICK_CAUSES.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => pickCause(c)}
+                        aria-pressed={cause === c}
+                        className={`nb-pill text-[11px] ${cause === c ? "nb-pill-blue" : ""}`}
+                      >
+                        {isHe ? ERROR_HE[c] : ERROR_EN[c]}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

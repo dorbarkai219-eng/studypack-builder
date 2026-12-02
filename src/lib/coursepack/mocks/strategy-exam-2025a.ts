@@ -278,4 +278,9 @@ const data = {
   ],
 } as const;
 
-export const strategyExam2025aPack: CoursePack = parseCoursePack(data);
+// Question text is transcribed from the real past exam (see header), so the
+// origin is "past-exam". The worked answers are NOT the official key.
+export const strategyExam2025aPack: CoursePack = parseCoursePack({
+  ...data,
+  quiz: data.quiz.map((q) => ({ ...q, origin: "past-exam" as const })),
+});

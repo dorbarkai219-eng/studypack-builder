@@ -316,6 +316,12 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
                       >
                         פתח את הערכה ←
                       </Link>
+                      <Link
+                        href={`/learn/${p.course.id}`}
+                        className="nb-btn nb-btn-lime col-span-2 py-2 text-sm"
+                      >
+                        🧭 מרכז הלמידה האישי
+                      </Link>
                     </div>
                   </li>
                 );

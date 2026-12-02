@@ -11,6 +11,9 @@ mutually-consistent study artifacts from **one** `CoursePack` model:
 | **Deck — PowerPoint** | `/deck/[packId]/export-pptx` | Editable `.pptx` with `rtlMode` + isolated LTR formula runs (PowerPoint / Keynote / Google Slides) |
 | **Study plan** | `/plan/[packId]` | Day-by-day countdown plan, slide-aligned, localStorage progress |
 | **Verify** | `/verify/[packId]` | Anti-hallucination audit: provenance + structure + plan↔deck alignment with severity-tagged findings |
+| **Learning center** | `/learn/[packId]` | Learner model: "what to study now and why", readiness index, Learning Tunnel, Knowledge Map, Knowledge Mountain — see `docs/LEARNING-OS.md` |
+| **Knowledge universe** | `/universe/[packId]` | The course as a 3D world on the PRISM Gaussian-splat engine: tower height = mastery, fog = unmeasured, rails = prerequisites, live weighted "what next" ranking |
+| **Exam arena** | `/arena/[packId]` | Timed exam simulation, no hints, per-topic report, error-cause tagging |
 | **Ingest** | `/ingest` | Upload PDFs / PPTX / DOCX / text → Claude structures into a CoursePack JSON |
 
 Works for any subject, any language. First-class RTL support — Hebrew

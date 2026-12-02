@@ -12,6 +12,11 @@ import {
 } from "@/lib/flashcards/scheduler";
 import { makeLabels } from "@/lib/i18n/labels";
 import { Ltr } from "@/components/cheatsheet/Ltr";
+import { cardBlockId } from "@/lib/learner/topics";
+import { newEventId, recordEvents } from "@/lib/learner/store";
+
+/** Flashcard self-ratings → evidence score (self-rated ⇒ down-weighted in the model). */
+const RATING_SCORE: Record<Rating, number> = { again: 0, hard: 0.5, good: 1, easy: 1 };
 
 const storageKey = (packId: string) => `studypack:cards:${packId}`;
 
@@ -55,7 +60,15 @@ export function FlashcardsView({ pack }: { pack: CoursePack }) {
     }
     const now = new Date();
     setStates(stored);
-    setQueue(cards.filter((c) => isDue(stored[c.id], now)).map((c) => c.id));
+    // ?block=C — a targeted review requested by the learning center:
+    // all of that block's cards, due or not.
+    const block = new URLSearchParams(window.location.search).get("block");
+    const blockCards = block ? cards.filter((c) => cardBlockId(c.id) === block) : [];
+    setQueue(
+      blockCards.length
+        ? blockCards.map((c) => c.id)
+        : cards.filter((c) => isDue(stored[c.id], now)).map((c) => c.id),
+    );
     setDone(0);
     setFlipped(false);
     setHydrated(true);
@@ -80,6 +93,21 @@ export function FlashcardsView({ pack }: { pack: CoursePack }) {
       if (!currentId) return;
       const now = new Date();
       setStates((s) => ({ ...s, [currentId]: rate(s[currentId], rating, now) }));
+      recordEvents(pack.course.id, [
+        {
+          id: newEventId(),
+          packId: pack.course.id,
+          ts: now.getTime(),
+          kind: "flashcard",
+          itemId: currentId,
+          blockId: cardBlockId(currentId),
+          score: RATING_SCORE[rating],
+          assisted: false,
+          selfRated: true,
+          novel: false,
+          timed: false,
+        },
+      ]);
       setQueue((q) => {
         const rest = q.slice(1);
         // "again" recycles the card to the end of today's session.
@@ -88,7 +116,7 @@ export function FlashcardsView({ pack }: { pack: CoursePack }) {
       if (rating !== "again") setDone((d) => d + 1);
       setFlipped(false);
     },
-    [currentId],
+    [currentId, pack.course.id],
   );
 
   const restart = useCallback(() => {

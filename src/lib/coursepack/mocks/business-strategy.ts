@@ -1530,4 +1530,70 @@ const data = {
   ],
 } as const;
 
-export const businessStrategyPack: CoursePack = parseCoursePack(data);
+/**
+ * Learner-model wiring (additive — content above is untouched).
+ *
+ * TOPIC_TO_BLOCK links each quiz question's free-text `topic` to the block it
+ * assesses, so quiz answers become evidence in the learner model.
+ *
+ * PREREQUISITES are knowledge-graph edges. They are marked `inferred`: they
+ * follow the course's lecture order and the way later lectures build on
+ * earlier frameworks, but no source states them explicitly (spec §5 —
+ * never present an inferred edge as verified).
+ *
+ * Quiz `origin` stays "unknown": these 35 questions were authored for the
+ * pack from the course materials, not transcribed from a real exam.
+ */
+const TOPIC_TO_BLOCK: Record<string, string> = {
+  "PESTEL": "B",
+  "5 כוחות פורטר": "C",
+  "דינמיקה ענפית": "D",
+  "מחזור חיי ענף": "D",
+  "VRINE": "E",
+  "אסטרטגיות גנריות": "F",
+  "אסטרטגיות צמיחה": "G",
+  "אינטגרציה": "G",
+  "אינטגרציה / כניסה": "G",
+  "צמיחה / M&A": "G",
+  "יישום אסטרטגיה": "H",
+  "BSC": "H",
+  "שרשרת הערך": "I",
+  "התרחבות בינלאומית": "J",
+  "כניסה לשוק זר": "J",
+  "פלטפורמות": "K",
+  "אפקט רשת": "K",
+  "דיגיטל": "K",
+  "ניהול סיכונים": "L",
+};
+
+const PREREQUISITES: Record<string, string[]> = {
+  B: ["A"],
+  C: ["B"],
+  D: ["C"],
+  E: ["A"],
+  F: ["C", "E"],
+  G: ["F"],
+  H: ["F"],
+  I: ["E", "F"],
+  J: ["G", "C"],
+  K: ["C", "D"],
+  L: ["H"],
+};
+
+const wired = {
+  ...data,
+  blocks: data.blocks.map((b) => ({
+    ...b,
+    prerequisites: (PREREQUISITES[b.id] ?? []).map((id) => ({
+      blockId: id,
+      status: "inferred" as const,
+    })),
+  })),
+  quiz: data.quiz.map((q) => ({
+    ...q,
+    blockId: TOPIC_TO_BLOCK[q.topic],
+    origin: "unknown" as const,
+  })),
+};
+
+export const businessStrategyPack: CoursePack = parseCoursePack(wired);

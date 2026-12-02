@@ -189,6 +189,9 @@ describe("POST /api/ingest", () => {
     const fd = form({ ...VALID, text: "hi" });
     const res = await POST(new Request("http://x/api/ingest", { method: "POST", body: fd }));
     expect(res.status).toBe(500);
-    expect((await res.json()).error).toMatch(/schema parse failed/);
+    // Internal error text must NOT leak to the client (sanitized since a9753b8).
+    const body = await res.json();
+    expect(body.error).not.toMatch(/schema parse failed/);
+    expect(typeof body.error).toBe("string");
   });
 });

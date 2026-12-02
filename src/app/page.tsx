@@ -86,7 +86,7 @@ export default async function Home() {
                 <h1 className="m-0 mt-2 text-3xl font-black leading-tight sm:text-4xl">
                   מה נשאר להיום?
                 </h1>
-                <p className="m-0 mt-2 text-sm text-paper/70">
+                <p className="m-0 mt-2 text-sm text-[#f1eee4]/70">
                   {focusDays} ימים למבחן · {focus.blocks.length} נושאים
                 </p>
               </div>
@@ -103,6 +103,10 @@ export default async function Home() {
                 <TodoItem
                   href={`/cheatsheet/${focus.course.id}`}
                   label="ריענון דף נוסחאות"
+                />
+                <TodoItem
+                  href={`/learn/${focus.course.id}`}
+                  label="מה הכי נכון ללמוד עכשיו? ←"
                 />
               </ul>
             </div>
@@ -190,7 +194,7 @@ export default async function Home() {
                     {/* actions */}
                     <div className="mt-4 grid grid-cols-2 gap-2">
                       <Link
-                        href={`/plan/${p.course.id}`}
+                        href={`/learn/${p.course.id}`}
                         className="nb-btn nb-btn-primary col-span-2 py-2 text-sm"
                       >
                         ממשיכים ללמוד ←
@@ -212,6 +216,9 @@ export default async function Home() {
                       </Link>
                       <Link href={`/practice/${p.course.id}`} className="nb-btn py-1.5 text-xs">
                         🎯 תרגול
+                      </Link>
+                      <Link href={`/plan/${p.course.id}`} className="nb-btn col-span-2 py-1.5 text-xs">
+                        📅 תכנית יומית
                       </Link>
                     </div>
                   </li>
@@ -268,9 +275,9 @@ function TodoItem({ href, label }: { href: string; label: string }) {
     <li className="m-0">
       <Link
         href={href}
-        className="flex items-center gap-3 rounded-xl border-2 border-paper/25 bg-paper/5 px-4 py-3 text-sm font-bold text-paper transition-colors hover:bg-paper/10"
+        className="flex items-center gap-3 rounded-xl border-2 border-[#f1eee4]/25 bg-[#f1eee4]/5 px-4 py-3 text-sm font-bold text-[#f1eee4] transition-colors hover:bg-[#f1eee4]/10"
       >
-        <span className="grid h-5 w-5 flex-none place-items-center rounded-md border-2 border-paper/40" aria-hidden />
+        <span className="grid h-5 w-5 flex-none place-items-center rounded-md border-2 border-[#f1eee4]/40" aria-hidden />
         {label}
       </Link>
     </li>

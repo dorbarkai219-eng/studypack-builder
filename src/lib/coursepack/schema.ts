@@ -70,6 +70,26 @@ export const ExampleSchema = z.object({
 });
 export type Example = z.infer<typeof ExampleSchema>;
 
+/**
+ * Epistemic status of a piece of course knowledge (lecturer-method rule,
+ * prerequisite edge, …). Spec §5:
+ *   verified — appears explicitly in the course materials
+ *   inferred — derived from examples / exercises / course order
+ *   open     — needs clarification or more material
+ * Never present an `inferred`/`open` item as fact in the UI.
+ */
+export const KnowledgeStatus = z.enum(["verified", "inferred", "open"]);
+export type KnowledgeStatus = z.infer<typeof KnowledgeStatus>;
+
+/** A dependency edge: this block builds on `blockId`. */
+export const PrerequisiteSchema = z.object({
+  blockId: z.string(),
+  status: KnowledgeStatus.default("inferred"),
+  /** Optional provenance when status = verified. */
+  sourceRef: z.string().optional(),
+});
+export type Prerequisite = z.infer<typeof PrerequisiteSchema>;
+
 export const StarLevel = z.union([
   z.literal(0),
   z.literal(1),
@@ -131,6 +151,8 @@ export const BlockSchema = z.object({
   rubric: RubricSchema.optional(),
   /** Pillar 4: exam questions / exercises the student practices for this block. */
   practiceItems: z.array(PracticeItemSchema).default([]),
+  /** Knowledge-graph edges (Knowledge Map + Learning Tunnel re-routing). */
+  prerequisites: z.array(PrerequisiteSchema).default([]),
 });
 export type Block = z.infer<typeof BlockSchema>;
 
@@ -176,6 +198,17 @@ export const QuizQuestionSchema = z.object({
   answer: z.string(),
   /** Optional topic tag for grouping / display. */
   topic: z.string().optional(),
+  /** Block this question assesses — links quiz evidence to the learner model. */
+  blockId: z.string().optional(),
+  /**
+   * Where the question came from (spec §10/§18: an AI-generated question
+   * must never be presented as a real past-exam question).
+   */
+  origin: z
+    .enum(["past-exam", "sample-exam", "course-material", "ai-generated", "unknown"])
+    .default("unknown"),
+  /** Optional authored difficulty 1 (basic) – 3 (exam-hard). */
+  difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
 });
 export type QuizQuestion = z.infer<typeof QuizQuestionSchema>;
 
