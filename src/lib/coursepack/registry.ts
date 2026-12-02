@@ -4,6 +4,7 @@ import { hebrewFinancePack } from "@/lib/coursepack/mocks/hebrew-finance";
 import { englishBiologyPack } from "@/lib/coursepack/mocks/english-biology";
 import { businessStrategyPack } from "@/lib/coursepack/mocks/business-strategy";
 import { strategyExam2025aPack } from "@/lib/coursepack/mocks/strategy-exam-2025a";
+import { bondPricingPack } from "@/lib/coursepack/mocks/bond-pricing";
 import { getStoredPack, loadStoredPacks } from "@/lib/coursepack/store";
 import { getOptionalUserId } from "@/lib/auth/userId";
 
@@ -13,6 +14,7 @@ import { getOptionalUserId } from "@/lib/auth/userId";
  * stored-then-mock merge for the current user.
  */
 const MOCKS: Record<string, CoursePack> = {
+  [bondPricingPack.course.id]: bondPricingPack,
   [hebrewFinancePack.course.id]: hebrewFinancePack,
   [englishBiologyPack.course.id]: englishBiologyPack,
   [businessStrategyPack.course.id]: businessStrategyPack,

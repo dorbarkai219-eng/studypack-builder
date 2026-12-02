@@ -16,8 +16,13 @@ import { HeroUniverse } from "@/components/home/HeroUniverse";
  * can I see it). One promise, one live demo, one CTA.
  */
 
+/** The course the landing features first (hero universe + live demo). */
+const FEATURED_DEMO = "bond-pricing";
+
 /** Prefer an RTL pack with formulas — the demo has to show the hard case. */
 function pickDemoPack(packs: CoursePack[]): CoursePack | undefined {
+  const featured = packs.find((p) => p.course.id === FEATURED_DEMO);
+  if (featured) return featured;
   return packs
     .slice()
     .sort((a, b) => score(b) - score(a))
@@ -35,6 +40,8 @@ function pickDemoPack(packs: CoursePack[]): CoursePack | undefined {
 
 /** The universe needs a quiz (diagnostic) and ideally a prerequisite graph. */
 function pickLearnPack(packs: CoursePack[]): CoursePack | undefined {
+  const featured = packs.find((p) => p.course.id === FEATURED_DEMO);
+  if (featured) return featured;
   const s = (p: CoursePack) =>
     (p.course.direction === "rtl" ? 100 : 0) +
     (p.quiz.length > 0 ? 60 : 0) +
@@ -381,7 +388,7 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
             </p>
 
             <ul className="m-0 mt-7 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              {demoPacks.map((p, i) => {
+              {[...demoPacks].sort((a, b) => Number(b.course.id === FEATURED_DEMO) - Number(a.course.id === FEATURED_DEMO)).map((p, i) => {
                 const cards = buildCards(p).length;
                 const isHe = p.course.direction === "rtl";
                 return (
