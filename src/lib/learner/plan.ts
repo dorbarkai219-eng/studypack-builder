@@ -81,7 +81,9 @@ export function rankActions(ctx: PlanContext): NextAction[] {
       },
       minutes: 12,
       href: `/quiz/${id}?mode=diagnostic`,
-      priority: 100,
+      // Above any single-topic score: with < 8 answers, per-topic priorities
+      // are driven by stars, not evidence, so the mixed diagnostic must lead.
+      priority: 10_000,
     });
   }
 

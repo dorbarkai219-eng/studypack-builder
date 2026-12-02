@@ -113,6 +113,30 @@ export default async function Home() {
           </section>
         )}
 
+        {/* ── Learning OS entry points for the focus course ─────────────── */}
+        {focus && (
+          <nav aria-label="כלי הלמידה" dir="rtl" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {[
+              { href: `/learn/${focus.course.id}`, icon: "🧭", title: "מרכז הלמידה", body: "הצעד הבא, מפת ידע ומדד מוכנות", cls: "bg-lime [&_span]:!text-[#16150f]" },
+              { href: `/universe/${focus.course.id}`, icon: "🌌", title: "עולם הידע", body: "הקורס שלך כעולם תלת־ממדי", cls: "" },
+              { href: `/arena/${focus.course.id}`, icon: "⏱️", title: "חדר המבחנים", body: "סימולציה בזמן ובתנאי אמת", cls: "" },
+            ].map((e, i) => (
+              <Link
+                key={e.href}
+                href={e.href}
+                className={`nb-card nb-hover animate-fade-in-up flex items-center gap-3 p-4 ${e.cls} ${i === 2 ? "col-span-2 sm:col-span-1" : ""}`}
+                style={{ animationDelay: `${120 + i * 70}ms` }}
+              >
+                <span aria-hidden className="text-2xl leading-none">{e.icon}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-black text-ink">{e.title}</span>
+                  <span className="block text-xs text-muted">{e.body}</span>
+                </span>
+              </Link>
+            ))}
+          </nav>
+        )}
+
         {/* ── Course cards ───────────────────────────────────────────────── */}
         <section className="mt-8">
           <h2 className="m-0 text-xs font-black uppercase tracking-wider text-muted">

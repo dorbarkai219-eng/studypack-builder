@@ -5,6 +5,7 @@ import { buildPlan } from "@/lib/plan/buildPlan";
 import { daysUntil } from "@/lib/date";
 import { Reveal } from "@/components/ui/Reveal";
 import { LandingDemo, type DemoData } from "@/components/home/LandingDemo";
+import { HeroUniverse } from "@/components/home/HeroUniverse";
 
 /**
  * Landing — what a first-time visitor sees.
@@ -30,6 +31,16 @@ function pickDemoPack(packs: CoursePack[]): CoursePack | undefined {
       p.blocks.length
     );
   }
+}
+
+/** The universe needs a quiz (diagnostic) and ideally a prerequisite graph. */
+function pickLearnPack(packs: CoursePack[]): CoursePack | undefined {
+  const s = (p: CoursePack) =>
+    (p.course.direction === "rtl" ? 100 : 0) +
+    (p.quiz.length > 0 ? 60 : 0) +
+    (p.blocks.some((b) => b.prerequisites.length > 0) ? 40 : 0) +
+    Math.min(p.blocks.length, 20);
+  return packs.slice().sort((a, b) => s(b) - s(a)).at(0);
 }
 
 function toDemoData(pack: CoursePack): DemoData {
@@ -81,6 +92,35 @@ function toDemoData(pack: CoursePack): DemoData {
       : null,
   };
 }
+
+/** Learner-OS entry points, shown in the hero for the demo course. */
+const ENTRIES = [
+  { path: "learn", icon: "🧭", title: "מרכז הלמידה", body: "מה לעשות עכשיו, ולמה" },
+  { path: "universe", icon: "🌌", title: "עולם הידע", body: "הקורס כעולם תלת־ממדי" },
+  { path: "arena", icon: "⏱️", title: "חדר המבחנים", body: "סימולציה בתנאי אמת" },
+  { path: "plan", icon: "📅", title: "ערכת המבחן", body: "נוסחאות, מצגת, תכנית" },
+];
+
+const LOOP = [
+  {
+    tag: "מאבחנת",
+    pill: "nb-pill-blue",
+    title: "אבחון פתיחה קצר",
+    body: "כמה שאלות מעורבות מכל הקורס. כל תשובה נרשמת, וכל נושא מקבל הערכת שליטה עם טווח — כשיש מעט נתונים, הטווח רחב ואנחנו אומרים את זה.",
+  },
+  {
+    tag: "ממפה",
+    pill: "",
+    title: "מפת ידע עם תלויות",
+    body: "רואים מה חזק, מה חלש, מה עוד לא נבדק ומה מתחיל להישכח. נושא שנשען על נושא חלש מסומן — כדי לתקן את הבסיס לפני הקומה.",
+  },
+  {
+    tag: "מכוונת",
+    pill: "nb-pill-lime",
+    title: "הצעד הבא, עם סיבה",
+    body: "מנוע הדירוג משקלל פער, משקל במבחן, שכחה וכמה נושאים זה פותח — ובוחר את הצעד הבא. מדד המוכנות מופיע רק כשיש לו על מה להישען.",
+  },
+];
 
 const TICKER = [
   "דף נוסחאות להדפסה",
@@ -137,56 +177,73 @@ const PILLARS = [
 export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
   const demoPack = pickDemoPack(demoPacks);
   const demo = demoPack ? toDemoData(demoPack) : null;
+  const learnPack = pickLearnPack(demoPacks);
 
   return (
     <Reveal>
       <main className="pb-0">
-        {/* ── Hero ───────────────────────────────────────────────────── */}
-        <section className="nb-paper-grid border-b-2 border-ink">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
-            <div className="animate-fade-in-up">
-              <span className="nb-sticker">
-                <span aria-hidden>✦</span> בנוי לעברית — נוסחאות שלא נשברות
+        {/* ── Hero: the system that knows you ─────────────────────────── */}
+        <section className="relative overflow-hidden border-b-2 border-ink bg-[#17160f] text-[#f1eee4]">
+          <div aria-hidden className="hero-glow pointer-events-none absolute inset-0" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+            <div className="min-w-0 animate-fade-in-up">
+              <span className="inline-flex items-center gap-2 rounded-full border-2 border-lime/70 bg-lime/10 px-3 py-1 text-xs font-black text-lime">
+                <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" />
+                חדש · מערכת למידה אישית
               </span>
 
-              <h1 className="m-0 mt-5 text-4xl font-black leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-                החומר של הקורס נכנס.
+              <h1 className="m-0 mt-5 text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+                לא עוד סיכום.
                 <br />
-                <span className="text-navy">ערכת מבחן שלמה</span> יוצאת.
+                <span className="hero-ink">מערכת שיודעת</span>
+                <br />
+                מה אתה כבר יודע.
               </h1>
 
-              <p className="m-0 mt-5 max-w-lg text-base leading-relaxed text-ink sm:text-lg">
-                מעלים את המצגות, התרגילים והמבחנים הישנים — ומקבלים דף נוסחאות
-                להדפסה, מצגת לימוד, תכנית יומית עד יום המבחן וכרטיסיות. הכל
-                נבנה <strong>מהחומר שלך בלבד</strong>, עם הפניה למקור בכל שורה.
+              <p className="m-0 mt-5 max-w-lg text-base leading-relaxed text-[#f1eee4]/80 sm:text-lg">
+                מעלים את חומרי הקורס. סטאדיפאק בונה ממנו מפת ידע, מאבחן איפה
+                אתה עומד בכל נושא — עם טווח אי־ודאות, לא ניחוש — ומחליט מה
+                הצעד הבא שלך עד יום המבחן. <strong className="text-[#f1eee4]">רק מהחומר שלך</strong>,
+                עם מקור לכל שורה.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/ingest"
-                  className="nb-btn nb-btn-primary nb-btn-xl"
-                >
+                <Link href="/ingest" className="nb-btn nb-btn-lime nb-btn-xl">
                   בנה ערכה מהחומר שלי ←
                 </Link>
-                <a href="#demo" className="nb-btn nb-btn-xl">
-                  או תסתכל על דוגמה חיה ↓
-                </a>
+                {learnPack && (
+                  <Link
+                    href={`/learn/${learnPack.course.id}`}
+                    className="nb-btn nb-btn-xl border-[#f1eee4]/40 bg-transparent text-[#f1eee4] shadow-none hover:bg-[#f1eee4]/10"
+                  >
+                    🧭 נסה את מרכז הלמידה
+                  </Link>
+                )}
               </div>
 
-              <p className="m-0 mt-4 text-xs font-bold text-muted">
-                PDF · PPTX · DOCX · טקסט מודבק · עד 8 קבצים · הדוגמאות פתוחות
-                בלי הרשמה
-              </p>
+              {learnPack && (
+                <ul className="m-0 mt-8 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4">
+                  {ENTRIES.map((e) => (
+                    <li key={e.path}>
+                      <Link
+                        href={`/${e.path}/${learnPack.course.id}`}
+                        className="group flex h-full flex-col gap-0.5 rounded-xl border-2 border-[#f1eee4]/15 bg-[#f1eee4]/[0.04] px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-lime/70 hover:bg-[#f1eee4]/[0.08]"
+                      >
+                        <span aria-hidden className="text-lg leading-none">{e.icon}</span>
+                        <span className="text-sm font-black">{e.title}</span>
+                        <span className="text-[11px] leading-snug text-[#f1eee4]/60">{e.body}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            {/* Live demo — the whole point of the page. */}
-            <div id="demo" className="scroll-mt-20 animate-fade-in-up [animation-delay:120ms]">
-              {demo ? (
-                <div className="animate-float">
-                  <LandingDemo demo={demo} />
-                </div>
-              ) : null}
-            </div>
+            {learnPack ? (
+              <div className="min-w-0 animate-fade-in-up [animation-delay:150ms]">
+                <HeroUniverse pack={learnPack} />
+              </div>
+            ) : null}
           </div>
         </section>
 
@@ -205,6 +262,58 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
             ))}
           </div>
         </div>
+
+        {/* ── How the system knows you ──────────────────────────────── */}
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <p className="reveal m-0 text-xs font-black uppercase tracking-wider text-orange">איך זה עובד מאחורי הקלעים</p>
+          <h2 className="reveal m-0 mt-1 text-2xl font-black tracking-tight text-ink sm:text-3xl">
+            כל תשובה מעדכנת את התמונה. כל תמונה משנה את התכנית.
+          </h2>
+          <ol className="m-0 mt-8 grid list-none gap-5 p-0 md:grid-cols-3">
+            {LOOP.map((s, i) => (
+              <li
+                key={s.title}
+                className="reveal nb-card relative overflow-hidden p-6"
+                style={{ transitionDelay: `${i * 90}ms` }}
+              >
+                <span aria-hidden className="absolute -end-2 -top-5 text-[5.5rem] font-black leading-none text-lines/70">
+                  {i + 1}
+                </span>
+                <span className={`relative nb-pill ${s.pill} text-[11px]`}>{s.tag}</span>
+                <h3 className="relative m-0 mt-3 text-lg font-black text-ink">{s.title}</h3>
+                <p className="relative m-0 mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="reveal m-0 mt-6 rounded-xl border-2 border-dashed border-lines p-4 text-sm leading-relaxed text-muted">
+            <strong className="text-ink">מה לא נעשה:</strong> לא נציג שאלה שנוצרה ב-AI כשאלת מבחן אמיתית,
+            לא נמציא נוסחה שאין בחומר, ולא נציג ציון מוכנות לפני שיש מספיק תשובות כדי שיהיה לו משמעות.
+          </p>
+        </section>
+
+        {/* ── The exam kit (the original product) ───────────────────── */}
+        <section className="border-y-2 border-ink nb-paper-grid">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
+            <div className="min-w-0">
+              <span className="reveal nb-sticker">
+                <span aria-hidden>✦</span> בנוי לעברית — נוסחאות שלא נשברות
+              </span>
+              <h2 className="reveal m-0 mt-4 text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">
+                ובבסיס — <span className="text-navy">ערכת מבחן שלמה</span>.
+              </h2>
+              <p className="reveal m-0 mt-4 max-w-lg text-base leading-relaxed text-ink">
+                דף נוסחאות להדפסה, מצגת לימוד, תכנית יומית עד המבחן וכרטיסיות.
+                ארבעתם נבנים מאותו מודל אחד — ולכן לא סותרים זה את זה.
+              </p>
+              <p className="reveal m-0 mt-4 text-xs font-bold text-muted">
+                PDF · PPTX · DOCX · טקסט מודבק · עד 8 קבצים · הדוגמאות פתוחות בלי הרשמה
+              </p>
+            </div>
+            <div id="demo" className="reveal min-w-0 scroll-mt-20">
+              {demo ? <LandingDemo demo={demo} /> : null}
+            </div>
+          </div>
+        </section>
 
         {/* ── How it works ───────────────────────────────────────────── */}
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
@@ -322,6 +431,18 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
                       >
                         🧭 מרכז הלמידה האישי
                       </Link>
+                      <Link
+                        href={`/universe/${p.course.id}`}
+                        className="nb-btn py-1.5 text-xs"
+                      >
+                        🌌 עולם הידע
+                      </Link>
+                      <Link
+                        href={`/arena/${p.course.id}`}
+                        className="nb-btn py-1.5 text-xs"
+                      >
+                        ⏱️ חדר מבחנים
+                      </Link>
                     </div>
                   </li>
                 );
@@ -337,8 +458,8 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
               תאריך המבחן לא יזוז.
             </h2>
             <p className="m-0 mx-auto mt-3 max-w-md text-sm text-paper/75 sm:text-base">
-              העלה את החומר פעם אחת, וקבל תכנית שיודעת בדיוק כמה ימים נשארו לך
-              ומה לעשות בכל אחד מהם.
+              העלה את החומר פעם אחת, וקבל מערכת שיודעת כמה ימים נשארו לך, מה
+              אתה כבר יודע — ומה הצעד הבא.
             </p>
             <Link
               href="/ingest"
@@ -350,7 +471,7 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
         </section>
 
         <footer className="border-t-2 border-ink py-6 text-center text-xs font-bold text-muted">
-          סטאדיפאק · עברית ו-RTL כברירת מחדל · נוסחאות מושלמות גם בהדפסה
+          סטאדיפאק · עברית ו-RTL כברירת מחדל · הנתונים בתצוגה בראש העמוד סינתטיים, לא של סטודנט אמיתי
         </footer>
       </main>
     </Reveal>

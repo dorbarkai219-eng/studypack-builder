@@ -158,7 +158,10 @@ describe("orchestrator: next best action", () => {
   });
 
   it("cold start → diagnostic first", () => {
-    expect(rankActions(ctx([]))[0].kind).toBe("diagnose");
+    const first = rankActions(ctx([]))[0];
+    expect(first.kind).toBe("diagnose");
+    expect(first.blockId).toBeNull(); // the mixed diagnostic, not a single heavy topic
+    expect(first.href).toContain("mode=diagnostic");
   });
 
   it("reroutes a weak topic to its weak prerequisite", () => {
