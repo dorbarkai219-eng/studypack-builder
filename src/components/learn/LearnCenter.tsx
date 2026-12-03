@@ -4,8 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { CoursePack } from "@/lib/coursepack/schema";
 import { computeLearnerView } from "@/lib/learner/view";
-import { replaceEvents, resetLearner, saveSettings } from "@/lib/learner/store";
-import { syntheticEvents } from "@/lib/learner/synthetic";
+import { openJournal } from "@/lib/learner/journal";
 import type { NextAction } from "@/lib/learner/plan";
 import type { Readiness } from "@/lib/learner/readiness";
 import { useLearner } from "@/components/learn/useLearner";
@@ -98,7 +97,7 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
             <span className="font-bold text-ink">
               {L("מוצגים נתוני הדגמה סינתטיים — סטודנט מדומה, לא ביצועים אמיתיים.", "Showing SYNTHETIC demo data — a simulated student, not real performance.")}
             </span>
-            <button type="button" className="nb-btn px-3 py-1 text-xs" onClick={() => resetLearner(id)}>
+            <button type="button" className="nb-btn px-3 py-1 text-xs" onClick={() => openJournal(pack).endDemo()}>
               {L("נקה והתחל באמת", "Clear and start for real")}
             </button>
           </div>
@@ -121,14 +120,7 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
                   {view.totalEvents === 0 && hasBlocks && (
                     <button
                       type="button"
-                      onClick={() => {
-                        // A demo needs a future exam date for the tunnel/plan to mean anything.
-                        if (view.daysLeft < 0) {
-                          const d = new Date(Date.now() + 21 * 86_400_000);
-                          saveSettings(id, { examDate: d.toISOString().slice(0, 10) });
-                        }
-                        replaceEvents(id, syntheticEvents(pack, Date.now()));
-                      }}
+                      onClick={() => openJournal(pack).startDemo()}
                       className="rounded-lg border-[1.5px] border-blotter-ink/40 px-3 py-1.5 text-xs font-bold text-blotter-ink hover:bg-blotter-ink/10"
                     >
                       {L("הצג הדגמה עם סטודנט סינתטי", "Show a demo with a synthetic student")}
@@ -158,7 +150,7 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
             <input
               type="date"
               value={view.examDate}
-              onChange={(e) => e.target.value && saveSettings(id, { examDate: e.target.value })}
+              onChange={(e) => e.target.value && openJournal(pack).updateSettings({ examDate: e.target.value })}
               className="rounded-lg border-2 border-ink bg-paper px-2 py-1 font-mono text-xs text-ink"
             />
           </label>
@@ -166,7 +158,7 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
             {L("זמן פנוי ביום", "Time per day")}
             <select
               value={snap.state.settings.dailyMinutes}
-              onChange={(e) => saveSettings(id, { dailyMinutes: Number(e.target.value) })}
+              onChange={(e) => openJournal(pack).updateSettings({ dailyMinutes: Number(e.target.value) })}
               className="rounded-lg border-2 border-ink bg-paper px-2 py-1 text-xs text-ink"
             >
               {[30, 45, 60, 90, 120, 180, 240].map((m) => (
@@ -184,7 +176,7 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
               type="button"
               className="ms-auto text-xs font-bold text-mistake underline"
               onClick={() => {
-                if (window.confirm(L("למחוק את כל נתוני הלמידה של הקורס הזה מהמכשיר? אי אפשר לשחזר.", "Delete all learning data for this course on this device? This can't be undone."))) resetLearner(id);
+                if (window.confirm(L("למחוק את כל נתוני הלמידה של הקורס הזה מהמכשיר? אי אפשר לשחזר.", "Delete all learning data for this course on this device? This can't be undone."))) openJournal(pack).erase();
               }}
             >
               {L("מחיקת הנתונים שלי", "Delete my data")}

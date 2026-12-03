@@ -1,5 +1,6 @@
 "use client";
 
+import { COURSE_KEYS } from "@/lib/learner/journal";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { CoursePack } from "@/lib/coursepack/schema";
@@ -7,7 +8,7 @@ import { buildDeck } from "@/lib/deck/buildDeck";
 import { makeLabels } from "@/lib/i18n/labels";
 import { Slide } from "./Slide";
 
-const posKey = (packId: string) => `studypack:deck:${packId}:pos`;
+const posKey = COURSE_KEYS.deckPosition;
 
 export function DeckViewer({ pack }: { pack: CoursePack }) {
   const slides = useMemo(() => buildDeck(pack), [pack]);

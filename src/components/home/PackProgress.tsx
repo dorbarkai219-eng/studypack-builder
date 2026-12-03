@@ -1,5 +1,6 @@
 "use client";
 
+import { COURSE_KEYS } from "@/lib/learner/journal";
 import { useEffect, useState } from "react";
 import { countDue, type CardStateMap } from "@/lib/flashcards/scheduler";
 
@@ -22,7 +23,7 @@ export function PackProgress({ packId, isHe }: { packId: string; isHe: boolean }
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(`studypack:plan:${packId}:summary`);
+      const raw = localStorage.getItem(COURSE_KEYS.planSummary(packId));
       if (raw) {
         const s = JSON.parse(raw) as PlanSummary;
         if (typeof s.done === "number" && typeof s.total === "number" && s.total > 0) {
@@ -33,7 +34,7 @@ export function PackProgress({ packId, isHe }: { packId: string; isHe: boolean }
       /* ignore */
     }
     try {
-      const raw = localStorage.getItem(`studypack:cards:${packId}`);
+      const raw = localStorage.getItem(COURSE_KEYS.cards(packId));
       if (raw) {
         setDue(countDue(JSON.parse(raw) as CardStateMap, new Date()));
       }

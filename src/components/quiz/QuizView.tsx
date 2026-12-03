@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { CoursePack, QuizQuestion } from "@/lib/coursepack/schema";
 import { questionBlockId } from "@/lib/learner/topics";
-import { loadLearner } from "@/lib/learner/store";
+import { openJournal } from "@/lib/learner/journal";
 import { QuestionCard, type AnswerResult } from "@/components/practice/QuestionCard";
 import { PracticeSummary } from "@/components/practice/PracticeSummary";
 import { Icon } from "@/components/ui/Icon";
@@ -26,7 +26,7 @@ function selectQuestions(pack: CoursePack, search: string): { qs: QuizQuestion[]
     if (qs.length) return { qs, label: `${isHe ? "תרגול ממוקד" : "Targeted"} · ${title}` };
   }
   if (mode === "diagnostic") {
-    const seen = new Set(loadLearner(pack.course.id).events.map((e) => e.itemId));
+    const seen = openJournal(pack).seenItems(); // the demo never counts as "seen"
     const groups = new Map<string, QuizQuestion[]>();
     for (const q of pack.quiz) {
       const k = questionBlockId(pack, q) ?? q.topic ?? "_";

@@ -13,12 +13,9 @@ import {
 import { makeLabels } from "@/lib/i18n/labels";
 import { Ltr } from "@/components/cheatsheet/Ltr";
 import { cardBlockId } from "@/lib/learner/topics";
-import { newEventId, recordEvents } from "@/lib/learner/store";
+import { COURSE_KEYS, openJournal } from "@/lib/learner/journal";
 
-/** Flashcard self-ratings → evidence score (self-rated ⇒ down-weighted in the model). */
-const RATING_SCORE: Record<Rating, number> = { again: 0, hard: 0.5, good: 1, easy: 1 };
-
-const storageKey = (packId: string) => `studypack:cards:${packId}`;
+const storageKey = COURSE_KEYS.cards;
 
 const KIND_CHIP: Record<
   Flashcard["kind"],
@@ -93,21 +90,7 @@ export function FlashcardsView({ pack }: { pack: CoursePack }) {
       if (!currentId) return;
       const now = new Date();
       setStates((s) => ({ ...s, [currentId]: rate(s[currentId], rating, now) }));
-      recordEvents(pack.course.id, [
-        {
-          id: newEventId(),
-          packId: pack.course.id,
-          ts: now.getTime(),
-          kind: "flashcard",
-          itemId: currentId,
-          blockId: cardBlockId(currentId),
-          score: RATING_SCORE[rating],
-          assisted: false,
-          selfRated: true,
-          novel: false,
-          timed: false,
-        },
-      ]);
+      openJournal(pack).cardRated(currentId, rating);
       setQueue((q) => {
         const rest = q.slice(1);
         // "again" recycles the card to the end of today's session.
@@ -116,7 +99,7 @@ export function FlashcardsView({ pack }: { pack: CoursePack }) {
       if (rating !== "again") setDone((d) => d + 1);
       setFlipped(false);
     },
-    [currentId, pack.course.id],
+    [currentId, pack],
   );
 
   const restart = useCallback(() => {

@@ -6,8 +6,7 @@ import type { CoursePack, QuizQuestion } from "@/lib/coursepack/schema";
 import type { ErrorType } from "@/lib/learner/types";
 import { ERROR_EN, ERROR_HE } from "@/lib/learner/plan";
 import { questionBlockId } from "@/lib/learner/topics";
-import { tagError } from "@/lib/learner/store";
-import { recordQuizAnswer } from "@/lib/learner/record";
+import { openJournal } from "@/lib/learner/journal";
 import { OriginBadge } from "@/components/learn/OriginBadge";
 import { Icon } from "@/components/ui/Icon";
 
@@ -80,20 +79,20 @@ export function QuestionCard({
     if (selected !== null) return;
     setSelected(i);
     const ok = i === q.correct;
-    setEventId(recordQuizAnswer(pack, q, ok ? 1 : 0, false, shownAt.current));
+    setEventId(openJournal(pack).quizAnswered(q, { score: ok ? 1 : 0, selfRated: false, shownAt: shownAt.current }));
     onAnswered?.({ qid: q.id, blockId, correct: ok, selfRated: false });
   }
   function rate(knew: boolean) {
     if (rated !== null) return;
     setRated(knew);
-    setEventId(recordQuizAnswer(pack, q, knew ? 1 : 0, true, shownAt.current));
+    setEventId(openJournal(pack).quizAnswered(q, { score: knew ? 1 : 0, selfRated: true, shownAt: shownAt.current }));
     onAnswered?.({ qid: q.id, blockId, correct: knew, selfRated: true });
   }
   function pickCause(c: ErrorType) {
     if (!eventId) return;
     const next = cause === c ? null : c;
     setCause(next);
-    tagError(pack.course.id, eventId, next ?? undefined);
+    openJournal(pack).tagCause(eventId, next);
   }
 
   // Where thinking usually breaks in this topic — from the material itself.

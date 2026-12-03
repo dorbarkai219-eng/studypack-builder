@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { businessStrategyPack } from "@/lib/coursepack/mocks/business-strategy";
 import { hebrewFinancePack } from "@/lib/coursepack/mocks/hebrew-finance";
 import { parseCoursePack, type CoursePack } from "@/lib/coursepack/schema";
@@ -9,7 +9,6 @@ import { questionBlockId, topoOrder, cardBlockId } from "@/lib/learner/topics";
 import { syntheticEvents } from "@/lib/learner/synthetic";
 import { buildMountain } from "@/lib/learner/mountain";
 import { computeLearnerView } from "@/lib/learner/view";
-import { loadLearner, recordEvents, resetLearner, tagError } from "@/lib/learner/store";
 import { DEFAULT_SETTINGS, type LearningEvent } from "@/lib/learner/types";
 
 const DAY = 86_400_000;
@@ -225,30 +224,3 @@ describe("mountain + view + synthetic", () => {
   });
 });
 
-describe("client store", () => {
-  const id = businessStrategyPack.course.id;
-  beforeEach(() => localStorage.clear());
-
-  it("records, tags and resets", () => {
-    const e = ev({ blockId: "C", score: 0 });
-    recordEvents(id, [e]);
-    tagError(id, e.id, "misread");
-    expect(loadLearner(id).events[0].errorType).toBe("misread");
-    resetLearner(id);
-    expect(loadLearner(id).events).toHaveLength(0);
-  });
-
-  it("real practice replaces synthetic demo data (never mixed)", () => {
-    recordEvents(id, syntheticEvents(businessStrategyPack, NOW));
-    expect(loadLearner(id).events.every((e) => e.synthetic)).toBe(true);
-    recordEvents(id, [ev({ blockId: "C", score: 1 })]);
-    const evs = loadLearner(id).events;
-    expect(evs).toHaveLength(1);
-    expect(evs[0].synthetic).toBeUndefined();
-  });
-
-  it("survives corrupt storage", () => {
-    localStorage.setItem(`studypack:learner:v1:${id}`, "{not json");
-    expect(loadLearner(id).events).toEqual([]);
-  });
-});

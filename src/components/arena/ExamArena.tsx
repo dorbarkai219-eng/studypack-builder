@@ -4,10 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { CoursePack, QuizQuestion } from "@/lib/coursepack/schema";
 import { questionBlockId } from "@/lib/learner/topics";
-import { loadLearner, newEventId, recordEvents, tagError } from "@/lib/learner/store";
+import { examScore, openJournal } from "@/lib/learner/journal";
 import { topicMastery } from "@/lib/learner/mastery";
 import { ERROR_EN, ERROR_HE } from "@/lib/learner/plan";
-import type { ErrorType, LearningEvent } from "@/lib/learner/types";
+import type { ErrorType } from "@/lib/learner/types";
 import { OriginBadge } from "@/components/learn/OriginBadge";
 import { pct } from "@/components/learn/status";
 
@@ -42,7 +42,7 @@ function pickQuestions(pack: CoursePack, n: number, mode: Mode): QuizQuestion[] 
   let keys = [...groups.keys()];
   if (mode === "weak-first") {
     const mastery = new Map(
-      topicMastery(pack, loadLearner(pack.course.id).events, Date.now()).map((t) => [t.blockId, t.mastery ?? 0.5]),
+      topicMastery(pack, openJournal(pack).own().events, Date.now()).map((t) => [t.blockId, t.mastery ?? 0.5]),
     );
     keys = keys.sort((a, b) => (mastery.get(a) ?? 0.5) - (mastery.get(b) ?? 0.5));
   }
@@ -64,7 +64,6 @@ const fmt = (ms: number) => {
 export function ExamArena({ pack }: { pack: CoursePack }) {
   const isHe = pack.course.outputLanguage === "he";
   const L = (he: string, en: string) => (isHe ? he : en);
-  const id = pack.course.id;
 
   const [phase, setPhase] = useState<Phase>("setup");
   const [count, setCount] = useState(Math.min(10, pack.quiz.length));
@@ -131,37 +130,19 @@ export function ExamArena({ pack }: { pack: CoursePack }) {
   }, [phase, deadline]);
   const remaining = deadline - now;
 
-  const scoreOf = useCallback(
-    (q: QuizQuestion, a: Answer): number =>
-      q.kind === "choice" ? (a.choice === q.correct ? 1 : 0) : a.selfScore ?? 0,
-    [],
-  );
+  const scoreOf = useCallback((q: QuizQuestion, a: Answer): number => examScore(q, a), []);
 
   // record once when the report opens
   const recorded = useRef(false);
   useEffect(() => {
     if (phase !== "report" || recorded.current) return;
     recorded.current = true;
-    const prior = new Set(loadLearner(id).events.filter((e) => !e.synthetic).map((e) => e.itemId));
-    const ts = Date.now();
-    const evs: LearningEvent[] = qs.map((q, i) => ({
-      id: newEventId() + i,
-      packId: id,
-      ts: ts + i,
-      kind: "exam",
-      itemId: q.id,
-      blockId: questionBlockId(pack, q),
-      score: scoreOf(q, answers[i]),
-      assisted: false,
-      selfRated: q.kind === "open",
-      novel: !prior.has(q.id),
-      timed: true,
-      durationMs: answers[i].timeMs,
+    const ids = openJournal(pack).examSubmitted(
       sessionId,
-    }));
-    recordEvents(id, evs);
-    setEventIds(evs.map((e) => e.id));
-  }, [phase, qs, answers, id, pack, sessionId, scoreOf]);
+      qs.map((q, i) => ({ q, choice: answers[i].choice, selfScore: answers[i].selfScore, timeMs: answers[i].timeMs })),
+    );
+    setEventIds(ids);
+  }, [phase, qs, answers, pack, sessionId]);
 
   // ── setup ────────────────────────────────────────────────────────────────
   if (phase === "setup") {
@@ -390,7 +371,7 @@ export function ExamArena({ pack }: { pack: CoursePack }) {
         sessionId={sessionId}
         onTag={(i, c) => {
           setCauses((m) => ({ ...m, [i]: m[i] === c ? undefined : c }));
-          if (eventIds[i]) tagError(id, eventIds[i], causes[i] === c ? undefined : c);
+          if (eventIds[i]) openJournal(pack).tagCause(eventIds[i], causes[i] === c ? null : c);
         }}
         causes={causes}
         onAgain={() => {
@@ -442,7 +423,7 @@ function Report({
   }, [qs, pack, scores]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const history = useMemo(() => {
-    const evs = loadLearner(pack.course.id).events.filter((e) => e.timed && e.sessionId && !e.synthetic);
+    const evs = openJournal(pack).own().events.filter((e) => e.timed && e.sessionId);
     const m = new Map<string, { ts: number; s: number; n: number }>();
     for (const e of evs) {
       const c = m.get(e.sessionId!) ?? { ts: e.ts, s: 0, n: 0 };

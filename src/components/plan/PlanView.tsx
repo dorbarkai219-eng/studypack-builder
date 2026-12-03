@@ -1,5 +1,6 @@
 "use client";
 
+import { COURSE_KEYS } from "@/lib/learner/journal";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { CoursePack } from "@/lib/coursepack/schema";
@@ -10,7 +11,7 @@ import { makeLabels } from "@/lib/i18n/labels";
 
 type Checked = Record<string, boolean>;
 
-const storageKey = (packId: string) => `studypack:plan:${packId}`;
+const storageKey = COURSE_KEYS.plan;
 
 function taskId(day: number, kind: "learn" | "practice", i: number) {
   return `d${day}-${kind}-${i}`;
@@ -60,7 +61,7 @@ export function PlanView({ pack }: { pack: CoursePack }) {
       localStorage.setItem(storageKey(pack.course.id), JSON.stringify(checked));
       const done = allTaskIds.filter((id) => checked[id]).length;
       localStorage.setItem(
-        `${storageKey(pack.course.id)}:summary`,
+        COURSE_KEYS.planSummary(pack.course.id),
         JSON.stringify({ done, total: allTaskIds.length }),
       );
     } catch {

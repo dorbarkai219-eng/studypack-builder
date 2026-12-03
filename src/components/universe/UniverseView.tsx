@@ -4,8 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { CoursePack } from "@/lib/coursepack/schema";
 import { computeLearnerView } from "@/lib/learner/view";
-import { replaceEvents, saveSettings } from "@/lib/learner/store";
-import { syntheticEvents } from "@/lib/learner/synthetic";
+import { openJournal } from "@/lib/learner/journal";
 import { questionBlockId } from "@/lib/learner/topics";
 import { SplatRenderer } from "@/lib/prism/renderer";
 import { OrbitCamera } from "@/lib/prism/camera";
@@ -342,10 +341,7 @@ export function UniverseView({ pack }: { pack: CoursePack }) {
 
           <div className="mt-4">
             {chapter.ui === "stats" && (
-              <StatsWidget view={view} isHe={isHe} onDemo={() => {
-                if (view.daysLeft < 0) saveSettings(id, { examDate: new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10) });
-                replaceEvents(id, syntheticEvents(pack, Date.now()));
-              }} learnHref={`/quiz/${id}?mode=diagnostic`} />
+              <StatsWidget view={view} isHe={isHe} onDemo={() => openJournal(pack).startDemo()} learnHref={`/quiz/${id}?mode=diagnostic`} />
             )}
             {(chapter.ui === "strong" || chapter.ui === "gaps") && uni && (
               <TopicList

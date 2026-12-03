@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { CoursePack, Block, PracticeItem } from "@/lib/coursepack/schema";
 import type { Feedback } from "@/lib/feedback/grade";
 import { makeLabels } from "@/lib/i18n/labels";
-import { hasSeen, newEventId, recordEvents } from "@/lib/learner/store";
+import { openJournal } from "@/lib/learner/journal";
 
 type GradeState =
   | { kind: "idle" }
@@ -67,25 +67,9 @@ export function PracticeView({ pack }: { pack: CoursePack }) {
         return;
       }
       setState({ kind: "ok", feedback: json.feedback });
-      // Rubric-graded answers are the strongest non-exam evidence. A low-
-      // confidence grade is recorded as assisted (half weight) rather than
-      // trusted at face value.
-      const sc = json.feedback.scores;
-      recordEvents(pack.course.id, [
-        {
-          id: newEventId(),
-          packId: pack.course.id,
-          ts: Date.now(),
-          kind: "practice",
-          itemId: activeItem.id,
-          blockId: activeBlock.id,
-          score: (sc.approach + sc.execution + sc.interpretation) / 30,
-          assisted: json.feedback.confidence < 0.5,
-          selfRated: false,
-          novel: !hasSeen(pack.course.id, activeItem.id),
-          timed: false,
-        },
-      ]);
+      // Rubric-graded answers are the strongest non-exam evidence; the
+      // journal turns the rubric into a score and down-weights low confidence.
+      openJournal(pack).practiceGraded(activeItem.id, activeBlock.id, json.feedback);
     } catch (err) {
       setState({
         kind: "error",
