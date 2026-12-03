@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { Heebo, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
-// Hebrew-covering UI/body font (also has Latin) + a mono for formulas.
-const heebo = Heebo({
-  variable: "--font-heb",
-  subsets: ["latin", "hebrew"],
-});
-
+// Hebrew fonts (Heebo body, Frank Ruhl Libre display, Gveret Levin hand)
+// are self-hosted from /public/fonts — see @font-face in globals.css.
+// Only the Latin mono for formulas still comes from next/font.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -90,7 +87,7 @@ export default function RootLayout({
       <html
         lang="he"
         dir="rtl"
-        className={`${heebo.variable} ${geistMono.variable} h-full antialiased`}
+        className={`${geistMono.variable} h-full antialiased`}
       >
         <body className="min-h-full">
           {/* Apply the saved theme before first paint (no dark-mode flash).

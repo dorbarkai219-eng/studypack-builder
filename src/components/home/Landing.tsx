@@ -5,7 +5,8 @@ import { buildPlan } from "@/lib/plan/buildPlan";
 import { daysUntil } from "@/lib/date";
 import { Reveal } from "@/components/ui/Reveal";
 import { LandingDemo, type DemoData } from "@/components/home/LandingDemo";
-import { HeroUniverse } from "@/components/home/HeroUniverse";
+import { StudyDesk } from "@/components/home/StudyDesk";
+import { Icon, type IconName } from "@/components/ui/Icon";
 
 /**
  * Landing — what a first-time visitor sees.
@@ -101,11 +102,11 @@ function toDemoData(pack: CoursePack): DemoData {
 }
 
 /** Learner-OS entry points, shown in the hero for the demo course. */
-const ENTRIES = [
-  { path: "learn", icon: "🧭", title: "מרכז הלמידה", body: "מה לעשות עכשיו, ולמה" },
-  { path: "universe", icon: "🌌", title: "עולם הידע", body: "הקורס כעולם תלת־ממדי" },
-  { path: "arena", icon: "⏱️", title: "חדר המבחנים", body: "סימולציה בתנאי אמת" },
-  { path: "plan", icon: "📅", title: "ערכת המבחן", body: "נוסחאות, מצגת, תכנית" },
+const ENTRIES: { path: string; icon: IconName; title: string; body: string }[] = [
+  { path: "learn", icon: "map", title: "מפת החומר", body: "כל הנושאים, ומה כל אחד צריך" },
+  { path: "quiz", icon: "pencil", title: "תרגול", body: "שאלה, משוב, ולמה טעית" },
+  { path: "arena", icon: "stopwatch", title: "סימולציית מבחן", body: "בזמן ובשקט, כמו באולם" },
+  { path: "universe", icon: "orbit", title: "הקורס בתלת־ממד", body: "לראות את כל הקורס במבט" },
 ];
 
 const LOOP = [
@@ -160,22 +161,22 @@ const STEPS = [
 
 const PILLARS = [
   {
-    icon: "Σ",
+    icon: "formula" as IconName,
     title: "דף נוסחאות שנדפס נכון",
     body: "שתי עמודות, A4, מפתח סימנים בכל קופסה, ונוסחאות מבלבלות זו לצד זו. הדבר היחיד שתיקח איתך למבחן.",
   },
   {
-    icon: "📅",
+    icon: "calendar" as IconName,
     title: "תכנית שמצביעה על שקופית",
     body: "כל יום מפנה לשקופיות ספציפיות ולתרגיל ספציפי. הימים האחרונים שמורים לסימולציות, בלי חומר חדש.",
   },
   {
-    icon: "🃏",
+    icon: "cards" as IconName,
     title: "כרטיסיות שזוכרות מה שכחת",
     body: "חזרה מרווחת אמיתית: מה שטעית בו חוזר מחר, מה שידעת חוזר בעוד שבוע.",
   },
   {
-    icon: "🎯",
+    icon: "target" as IconName,
     title: "משוב שמאבחן, לא פותר",
     body: "התרגול מסמן איפה נשברת ולמה, מפנה חזרה לשקופית ולסעיף בדף הנוסחאות, ונותן ציון בשלושה צירים.",
   },
@@ -189,41 +190,26 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
   return (
     <Reveal>
       <main className="pb-0">
-        {/* ── Hero: the system that knows you ─────────────────────────── */}
-        <section className="relative overflow-hidden border-b-2 border-ink bg-[#17160f] text-[#f1eee4]">
-          <div aria-hidden className="hero-glow pointer-events-none absolute inset-0" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
-            <div className="min-w-0 animate-fade-in-up">
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-lime/70 bg-lime/10 px-3 py-1 text-xs font-black text-lime">
-                <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" />
-                חדש · מערכת למידה אישית
-              </span>
-
-              <h1 className="m-0 mt-5 text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.6rem]">
-                לא עוד סיכום.
-                <br />
-                <span className="hero-ink">מערכת שיודעת</span>
-                <br />
-                מה אתה כבר יודע.
+        {/* ── Hero: the desk ───────────────────────────────────────────── */}
+        <section className="desk border-b-[1.5px] border-ink">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
+            <div className="min-w-0 sheet-in">
+              <p className="margin-note m-0 -rotate-2 text-xl">שבוע לפני המבחן, 23:40…</p>
+              <h1 className="m-0 mt-2 text-[2.6rem] font-black leading-[1.05] text-ink sm:text-6xl">
+                מה פותחים <span className="hl">עכשיו</span>?
               </h1>
-
-              <p className="m-0 mt-5 max-w-lg text-base leading-relaxed text-[#f1eee4]/80 sm:text-lg">
-                מעלים את חומרי הקורס. סטאדיפאק בונה ממנו מפת ידע, מאבחן איפה
-                אתה עומד בכל נושא — עם טווח אי־ודאות, לא ניחוש — ומחליט מה
-                הצעד הבא שלך עד יום המבחן. <strong className="text-[#f1eee4]">רק מהחומר שלך</strong>,
-                עם מקור לכל שורה.
+              <p className="m-0 mt-5 max-w-lg text-base leading-relaxed text-ink sm:text-lg">
+                מעלים את המצגות של הקורס. מקבלים מפה של כל הנושאים, דף לימוד עם המחשה לכל נושא, ושאלות שבודקות איפה אתה באמת עומד —
+                <span className="hl-lime"> לפי התשובות שלך, לא לפי תחושה</span>.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link href="/ingest" className="nb-btn nb-btn-lime nb-btn-xl">
-                  בנה ערכה מהחומר שלי ←
+                <Link href="/ingest" className="nb-btn nb-btn-primary nb-btn-xl">
+                  להעלות את החומר שלי <Icon name="arrow" size={18} />
                 </Link>
                 {learnPack && (
-                  <Link
-                    href={`/learn/${learnPack.course.id}`}
-                    className="nb-btn nb-btn-xl border-[#f1eee4]/40 bg-transparent text-[#f1eee4] shadow-none hover:bg-[#f1eee4]/10"
-                  >
-                    🧭 נסה את מרכז הלמידה
+                  <Link href={`/study/${learnPack.course.id}/${learnPack.blocks.slice().sort((x, y) => x.order - y.order)[0]?.id ?? ""}`} className="nb-btn nb-btn-xl">
+                    <Icon name="book" size={18} /> לנסות על קורס לדוגמה
                   </Link>
                 )}
               </div>
@@ -234,11 +220,11 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
                     <li key={e.path}>
                       <Link
                         href={`/${e.path}/${learnPack.course.id}`}
-                        className="group flex h-full flex-col gap-0.5 rounded-xl border-2 border-[#f1eee4]/15 bg-[#f1eee4]/[0.04] px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-lime/70 hover:bg-[#f1eee4]/[0.08]"
+                        className="group flex h-full flex-col gap-1 rounded-lg border-[1.5px] border-ink bg-paper px-3 py-2.5 text-ink transition hover:-translate-y-0.5"
                       >
-                        <span aria-hidden className="text-lg leading-none">{e.icon}</span>
+                        <Icon name={e.icon} size={20} className="text-navy" />
                         <span className="text-sm font-black">{e.title}</span>
-                        <span className="text-[11px] leading-snug text-[#f1eee4]/60">{e.body}</span>
+                        <span className="text-[11px] leading-snug text-muted">{e.body}</span>
                       </Link>
                     </li>
                   ))}
@@ -247,8 +233,8 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
             </div>
 
             {learnPack ? (
-              <div className="min-w-0 animate-fade-in-up [animation-delay:150ms]">
-                <HeroUniverse pack={learnPack} />
+              <div className="min-w-0 sheet-in [animation-delay:120ms]">
+                <StudyDesk pack={learnPack} />
               </div>
             ) : null}
           </div>
@@ -274,7 +260,7 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <p className="reveal m-0 text-xs font-black uppercase tracking-wider text-orange">איך זה עובד מאחורי הקלעים</p>
           <h2 className="reveal m-0 mt-1 text-2xl font-black tracking-tight text-ink sm:text-3xl">
-            כל תשובה מעדכנת את התמונה. כל תמונה משנה את התכנית.
+            מה קורה מאחורי כל תשובה שלך
           </h2>
           <ol className="m-0 mt-8 grid list-none gap-5 p-0 md:grid-cols-3">
             {LOOP.map((s, i) => (
@@ -303,7 +289,7 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
             <div className="min-w-0">
               <span className="reveal nb-sticker">
-                <span aria-hidden>✦</span> בנוי לעברית — נוסחאות שלא נשברות
+                <Icon name="spark" size={13} /> בנוי לעברית — נוסחאות שלא נשברות
               </span>
               <h2 className="reveal m-0 mt-4 text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">
                 ובבסיס — <span className="text-navy">ערכת מבחן שלמה</span>.
@@ -348,7 +334,7 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
         <section className="border-y-2 border-ink bg-canvas">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <h2 className="reveal m-0 text-2xl font-black tracking-tight text-ink sm:text-3xl">
-              לא עוד סיכום שנוצר ב-AI
+              ומה עוד יוצא מאותו חומר
             </h2>
             <p className="reveal m-0 mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
               ארבעת החלקים נבנים מאותו מודל אחד, ולכן הם לא יכולים לסתור אחד את
@@ -362,8 +348,8 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
                   className="reveal nb-card nb-hover p-6"
                   style={{ transitionDelay: `${i * 80}ms` }}
                 >
-                  <span className="grid h-12 w-12 place-items-center rounded-xl border-2 border-ink bg-paper text-xl font-black text-navy">
-                    {p.icon}
+                  <span className="grid h-11 w-11 place-items-center rounded-lg border-[1.5px] border-ink bg-paper text-navy">
+                    <Icon name={p.icon} size={22} />
                   </span>
                   <h3 className="m-0 mt-3.5 text-lg font-black text-ink">
                     {p.title}
@@ -407,10 +393,10 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
                     </p>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       <span className="nb-pill text-[11px]">
-                        📚 {p.blocks.length} {isHe ? "נושאים" : "topics"}
+                        {p.blocks.length} {isHe ? "נושאים" : "topics"}
                       </span>
                       <span className="nb-pill text-[11px]">
-                        🃏 {cards} {isHe ? "כרטיסיות" : "cards"}
+                        {cards} {isHe ? "כרטיסיות" : "cards"}
                       </span>
                     </div>
                     <div className="mt-4 grid flex-1 content-end grid-cols-2 gap-2">
@@ -418,37 +404,37 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
                         href={`/cheatsheet/${p.course.id}`}
                         className="nb-btn py-1.5 text-xs"
                       >
-                        📄 נוסחאות
+                        <Icon name="formula" size={14} /> נוסחאות
                       </Link>
                       <Link
                         href={`/deck/${p.course.id}`}
                         className="nb-btn py-1.5 text-xs"
                       >
-                        🎬 מצגת
+                        <Icon name="layers" size={14} /> מצגת
                       </Link>
                       <Link
                         href={`/plan/${p.course.id}`}
                         className="nb-btn nb-btn-primary col-span-2 py-2 text-sm"
                       >
-                        פתח את הערכה ←
+                        פתח את הערכה <Icon name="arrow" size={15} />
                       </Link>
                       <Link
                         href={`/learn/${p.course.id}`}
                         className="nb-btn nb-btn-lime col-span-2 py-2 text-sm"
                       >
-                        🧭 מרכז הלמידה האישי
+                        <Icon name="map" size={15} /> מפת החומר
                       </Link>
                       <Link
                         href={`/universe/${p.course.id}`}
                         className="nb-btn py-1.5 text-xs"
                       >
-                        🌌 עולם הידע
+                        <Icon name="orbit" size={14} /> תלת־ממד
                       </Link>
                       <Link
                         href={`/arena/${p.course.id}`}
                         className="nb-btn py-1.5 text-xs"
                       >
-                        ⏱️ חדר מבחנים
+                        <Icon name="stopwatch" size={14} /> סימולציה
                       </Link>
                     </div>
                   </li>
@@ -472,7 +458,7 @@ export function Landing({ demoPacks }: { demoPacks: CoursePack[] }) {
               href="/ingest"
               className="nb-btn nb-btn-lime nb-btn-xl mt-6"
             >
-              בנה את הערכה הראשונה שלי ←
+              להעלות את החומר שלי <Icon name="arrow" size={18} />
             </Link>
           </div>
         </section>

@@ -1077,6 +1077,22 @@ const PREREQUISITES: Record<string, string[]> = {
   M: ["L"],
 };
 
+/**
+ * Interactive visual per topic. Defaults reproduce the topic's own worked
+ * example, so the numbers on the model match the numbers in the text.
+ */
+const VISUALS: Record<string, { kind: string; params?: Record<string, number>; note?: string }> = {
+  B: { kind: "pull-to-par", params: { coupon: 5, ytm: 8, years: 10 }, note: "קופון 5%, תשואה 8%: נסחרת בניכיון ומטפסת אל 100. הזיזו את התשואה מתחת ל-5% כדי לראות פרמיה." },
+  C: { kind: "reinvestment", params: { coupon: 8, years: 3, reinvest: 2 }, note: "האג\"ח מהדוגמה: קופון 8%, 3 שנים, נקנתה ב-100" },
+  D: { kind: "spot-forward", params: { r1: 1.6, r2: 2.4, r3: 3.1, r4: 3.6, r5: 4.0, coupon: 3 }, note: "עקום לדוגמה — הזז כל נקודה" },
+  E: { kind: "compounding", params: { apr: 6 }, note: "APR של 6%, כמו בדוגמה" },
+  F: { kind: "spot-forward", params: { r1: 4.0, r2: 5.3, r3: 5.99, r4: 6.4, r5: 6.7, coupon: 6 }, note: "שלוש הנקודות הראשונות — הספוטים שחילצנו בתרגיל" },
+  G: { kind: "spot-forward", params: { r1: 3.0, r2: 4.5, r3: 5.2, r4: 5.6, r5: 5.8, coupon: 5 }, note: "R₁ = 3%, R₂ = 4.5% מהדוגמה" },
+  H: { kind: "price-yield", params: { coupon: 6, years: 3, ytm: 4.92 }, note: "אג\"ח 3 שנים עם קופון 6% מהדוגמה" },
+  I: { kind: "price-yield", params: { coupon: 5, years: 3, ytm: 4, show: 1 }, note: "האג\"ח מהתרגיל: 3 שנים, קופון 5%, תשואה 4%" },
+  J: { kind: "price-yield", params: { coupon: 5, years: 3, ytm: 4, show: 2 }, note: "אותה אג\"ח — הגדל את השנים כדי לראות את העקמומיות" },
+};
+
 const TITLES = Object.fromEntries(data.blocks.map((b) => [b.id, b.title]));
 
 /**
@@ -1101,6 +1117,7 @@ const wired = {
       referenceSolution: it.referenceSolution && iso(it.referenceSolution),
     })),
     prerequisites: (PREREQUISITES[b.id] ?? []).map((id) => ({ blockId: id, status: "inferred" as const })),
+    visual: VISUALS[b.id],
   })),
   quiz: data.quiz.map((q) => ({
     ...q,

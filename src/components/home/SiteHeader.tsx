@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -26,12 +27,12 @@ export function SiteHeader({
         <div className="ms-auto flex items-center gap-2">
           {variant === "landing" ? (
             <a href="#demo" className="nb-btn hidden px-3 py-1.5 text-sm sm:inline-flex">
-              דוגמה חיה
+              קורס לדוגמה
             </a>
           ) : (
             countdown && (
               <span className="nb-pill hidden text-xs sm:inline-flex">
-                <span aria-hidden>🔥</span>
+                <Icon name="calendar" size={14} />
                 {countdown.days} ימים למבחן הקרוב
               </span>
             )

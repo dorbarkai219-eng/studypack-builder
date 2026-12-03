@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { CoursePack } from "@/lib/coursepack/schema";
 import { computeLearnerView } from "@/lib/learner/view";
@@ -10,7 +10,9 @@ import type { NextAction } from "@/lib/learner/plan";
 import type { Readiness } from "@/lib/learner/readiness";
 import { useLearner } from "@/components/learn/useLearner";
 import { LearningTunnel } from "@/components/learn/LearningTunnel";
-import { KnowledgeMap } from "@/components/learn/KnowledgeMap";
+import { TopicShelf } from "@/components/learn/TopicShelf";
+import { UniverseMini } from "@/components/universe/UniverseMini";
+import { Icon } from "@/components/ui/Icon";
 import { KnowledgeMountain } from "@/components/learn/KnowledgeMountain";
 import { TopicPanel } from "@/components/learn/TopicPanel";
 import { pct } from "@/components/learn/status";
@@ -30,6 +32,19 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
     [pack, snap],
   );
   const [selected, setSelected] = useState<string | null>(null);
+  const drawer = useRef<HTMLDivElement>(null);
+  // Topic details drawer: focus moves in, Escape closes, focus returns.
+  useEffect(() => {
+    if (!selected) return;
+    const back = document.activeElement as HTMLElement | null;
+    drawer.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      back?.focus?.();
+    };
+  }, [selected]);
   const L = (he: string, en: string) => (isHe ? he : en);
 
   if (!snap || !view) {
@@ -45,9 +60,9 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
   const hasBlocks = pack.blocks.length > 0;
 
   return (
-    <div dir={pack.course.direction} lang={pack.course.language} className="min-h-dvh bg-canvas">
+    <div dir={pack.course.direction} lang={pack.course.language} className="desk min-h-dvh">
       {/* toolbar */}
-      <div className="sticky top-0 z-20 flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap border-b-2 border-ink bg-[#f1eee4]/95 px-4 py-2 backdrop-blur">
+      <div className="sticky top-0 z-20 flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap border-b-[1.5px] border-ink bg-canvas/95 px-4 py-2 backdrop-blur">
         <Link href="/" className="shrink-0 text-sm text-muted hover:text-ink" aria-label={L("חזרה לדף הבית", "Back home")}>
           {isRtl ? "→" : "←"}
         </Link>
@@ -81,7 +96,7 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
         {view.synthetic && (
           <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-dashed border-example bg-example-bg px-4 py-2 text-sm">
             <span className="font-bold text-ink">
-              🧪 {L("מוצגים נתוני הדגמה סינתטיים — סטודנט מדומה, לא ביצועים אמיתיים.", "Showing SYNTHETIC demo data — a simulated student, not real performance.")}
+              {L("מוצגים נתוני הדגמה סינתטיים — סטודנט מדומה, לא ביצועים אמיתיים.", "Showing SYNTHETIC demo data — a simulated student, not real performance.")}
             </span>
             <button type="button" className="nb-btn px-3 py-1 text-xs" onClick={() => resetLearner(id)}>
               {L("נקה והתחל באמת", "Clear and start for real")}
@@ -98,10 +113,10 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
             {first ? (
               <>
                 <h2 className="m-0 mt-2 text-2xl font-black leading-tight sm:text-3xl">{L(first.title.he, first.title.en)}</h2>
-                <p className="m-0 mt-2 max-w-2xl text-sm leading-relaxed text-[#f1eee4]/80">{L(first.why.he, first.why.en)}</p>
+                <p className="m-0 mt-2 max-w-2xl text-sm leading-relaxed text-blotter-ink/80">{L(first.why.he, first.why.en)}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <Link href={first.href} className="nb-btn nb-btn-lime px-5 py-2 text-sm">
-                    {L("מתחילים", "Start")} · ~{first.minutes} {L("דק׳", "min")} ←
+                    {L("מתחילים", "Start")} · ~{first.minutes} {L("דק׳", "min")} <Icon name="arrow" size={16} />
                   </Link>
                   {view.totalEvents === 0 && hasBlocks && (
                     <button
@@ -114,9 +129,9 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
                         }
                         replaceEvents(id, syntheticEvents(pack, Date.now()));
                       }}
-                      className="rounded-xl border-2 border-[#f1eee4]/40 px-3 py-1.5 text-xs font-bold text-[#f1eee4] hover:bg-[#f1eee4]/10"
+                      className="rounded-lg border-[1.5px] border-blotter-ink/40 px-3 py-1.5 text-xs font-bold text-blotter-ink hover:bg-blotter-ink/10"
                     >
-                      🧪 {L("הצג הדגמה עם סטודנט סינתטי", "Show a demo with a synthetic student")}
+                      {L("הצג הדגמה עם סטודנט סינתטי", "Show a demo with a synthetic student")}
                     </button>
                   )}
                 </div>
@@ -179,6 +194,28 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
 
         {hasBlocks ? (
           <>
+            {/* ── Material map: every topic, straight to its action ──── */}
+            <section className="mt-6" aria-labelledby="map-h">
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h2 id="map-h" className="m-0 text-2xl font-black text-ink">{L("מפת החומר", "Material map")}</h2>
+                  <p className="m-0 mt-1 text-sm text-muted">
+                    {L("כל דף הוא נושא. הלשונית אומרת איפה אתה עומד, השכבות מתחת — כמה ראיות יש. לחיצה על נושא לוקחת ישר למה שהוא צריך.", "Each sheet is a topic. The tab says where you stand; the layers under it show how much evidence there is. Tap a topic to go straight to what it needs.")}
+                  </p>
+                </div>
+                <Link href={`/universe/${id}`} className="nb-btn px-3 py-1.5 text-xs">
+                  <Icon name="orbit" size={15} /> {L("לעולם המלא, עם הסיפור", "Full world, with the story")}
+                </Link>
+              </div>
+              <div className="mb-6">
+                <UniverseMini pack={pack} source="real" className="aspect-[16/10] sm:aspect-[16/7]" />
+                <p className="m-0 mt-1.5 text-[11px] text-muted">
+                  {L("כל מגדל הוא נושא: הגובה הוא השליטה המשוערת, הצבע הוא המצב. לחיצה על הלשונית שמעל מגדל פותחת את מה שהנושא צריך.", "Each tower is a topic: height is estimated mastery, colour is status. Tap a tower's tab to open what it needs.")}
+                </p>
+              </div>
+              <TopicShelf pack={pack} topics={view.topics} onDetails={setSelected} selected={selected} focusId={view.actions.find((a) => a.blockId)?.blockId ?? null} />
+            </section>
+
             {/* ── Tunnel ─────────────────────────────────────────────── */}
             <section className="nb-card mt-6 p-5" aria-labelledby="tunnel-h">
               <SectionHead
@@ -196,30 +233,6 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
               />
             </section>
 
-            {/* ── Map + panel ───────────────────────────────────────── */}
-            <div className="mt-6 grid items-start gap-4 lg:grid-cols-[1fr_380px]">
-              <section className="nb-card p-5" aria-labelledby="map-h">
-                <Link href={`/universe/${id}`} className="nb-btn float-end ms-2 px-2.5 py-1 text-xs">
-                  {L("לעולם הידע בתלת־ממד ←", "Open in 3D →")}
-                </Link>
-                <SectionHead
-                  id="map-h"
-                  title={L("מפת הידע", "Knowledge map")}
-                  sub={L("כל כוכב הוא נושא; הקווים הם תלויות. לחיצה פותחת את הנושא.", "Each star is a topic; lines are dependencies. Click to open.")}
-                />
-                <KnowledgeMap pack={pack} topics={view.topics} selected={selected} onSelect={setSelected} isHe={isHe} />
-              </section>
-              <div className="lg:sticky lg:top-16">
-                {topic ? (
-                  <TopicPanel pack={pack} topic={topic} actions={view.actions} isHe={isHe} onClose={() => setSelected(null)} />
-                ) : (
-                  <div className="nb-card-sm p-5 text-sm text-muted">
-                    {L("בחר/י נושא במפה, במנהרה או בהר כדי לראות הסבר, מקורות, נוסחאות, מה נמדד ומה מומלץ.", "Pick a topic on the map, tunnel or mountain to see explanation, sources, formulas, what was measured and what's next.")}
-                  </div>
-                )}
-              </div>
-            </div>
-
             {/* ── Mountain ──────────────────────────────────────────── */}
             <section className="nb-card mt-6 p-5" aria-labelledby="mt-h">
               <SectionHead
@@ -236,7 +249,19 @@ export function LearnCenter({ pack }: { pack: CoursePack }) {
           </section>
         )}
 
-        <details className="mt-6 rounded-xl border-2 border-lines bg-paper p-4 text-xs leading-relaxed text-muted">
+        {topic && (
+          <div className="fixed inset-0 z-30" role="dialog" aria-modal="true" aria-label={topic.title}>
+            <button type="button" aria-label={L("סגירה", "Close")} className="absolute inset-0 bg-ink/25" onClick={() => setSelected(null)} />
+            <div ref={drawer} tabIndex={-1} className="sheet-in absolute inset-y-0 end-0 w-[420px] max-w-[92vw] overflow-y-auto border-s-[1.5px] border-ink bg-canvas p-4 shadow-2xl">
+              <TopicPanel pack={pack} topic={topic} actions={view.actions} isHe={isHe} onClose={() => setSelected(null)} />
+              <Link href={`/study/${id}/${topic.blockId}`} className="nb-btn nb-btn-primary mt-3 w-full py-2 text-sm">
+                <Icon name="book" size={16} /> {L("לפתוח את דף הלימוד של הנושא", "Open the topic's study sheet")}
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <details className="mt-6 rounded-xl border-[1.5px] border-lines bg-paper p-4 text-xs leading-relaxed text-muted">
           <summary className="cursor-pointer font-black text-ink">{L("איך המערכת מחליטה? (שקיפות)", "How does it decide? (transparency)")}</summary>
           <ul className="m-0 mt-2 space-y-1 ps-4">
             <li>{L("כל תשובה נשמרת כאירוע. כל המדדים מחושבים מחדש מהאירועים — אין ציון שנשמר בנפרד.", "Every answer is stored as an event; every metric is recomputed from events.")}</li>

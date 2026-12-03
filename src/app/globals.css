@@ -1,36 +1,179 @@
 @import "tailwindcss";
 
+/* ── Self-hosted type (SIL OFL — licences in /public/fonts) ─────────────
+   Heebo: body · Frank Ruhl Libre: display headings · Gveret Levin: margin
+   notes in "handwriting". Hebrew + Latin subsets, swap so text never hides. */
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-hebrew-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-hebrew-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-hebrew-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-hebrew-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-hebrew-900-normal.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo-latin-900-normal.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  src: url("/fonts/frank-ruhl-libre-hebrew-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  src: url("/fonts/frank-ruhl-libre-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  src: url("/fonts/frank-ruhl-libre-hebrew-900-normal.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  src: url("/fonts/frank-ruhl-libre-latin-900-normal.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Gveret Levin";
+  src: url("/fonts/gveret-levin-hebrew-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Gveret Levin";
+  src: url("/fonts/gveret-levin-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 /* ── Design tokens (spec §5) ─────────────────────────────────────────────
    Tailwind v4 reads --color-* from @theme and generates text-/bg-/border-
    utilities (e.g. text-ink, bg-paper, border-lines).                       */
 @theme {
-  /* ── Neo-brutalist palette (warm cream · ink black · bold accents) ──────── */
-  /* App canvas behind cards/pages (views + body background). */
-  --color-canvas: #f1eee4; /* warm cream */
-  --color-paper: #ffffff;
-  --color-ink: #16150f; /* near-black — borders, shadows, body text */
-  --color-muted: #57564a; /* warm gray — darkened for AA contrast on cream */
-  --color-lines: #dcd7c8; /* soft warm hairline (incidental borders) */
+  /* ── "Study desk" palette ─────────────────────────────────────────────
+     A desk (canvas) with paper sheets on it. Ink is fountain-pen black,
+     navy is ballpoint blue, mistake is red pen, lime/hl are highlighters,
+     graphite is pencil. Status colours are always the same instrument:
+     green highlighter = mastered · yellow = developing · orange = needs a
+     refresh · red pen = weak · pencil dashes = not opened yet.            */
+  --color-canvas: #ebe5d6; /* the desk */
+  --color-paper: #fffdf7; /* a sheet */
+  --color-ink: #1c1b16;
+  --color-muted: #5a574b;
+  --color-lines: #ddd5c1; /* ruled lines / hairlines */
+  --color-graphite: #8a8678; /* pencil */
 
-  --color-navy: #2743e6; /* royal blue — headings, primary, big numbers */
-  --color-orange: #f0822b; /* emphasis / warm accent */
-  --color-lime: #c2ec3a; /* chartreuse accent — active / success chips */
-  --color-lime-ink: #16150f; /* readable text on lime */
+  --color-navy: #2443d6; /* ballpoint blue */
+  --color-orange: #ee7b26;
+  --color-lime: #c6ee3c; /* green-yellow highlighter */
+  --color-lime-ink: #1c1b16;
+  --color-hl: #ffe45a; /* yellow highlighter */
+  --color-hl-pink: #ff9ec0;
+  --color-blotter: #1f2b26; /* green desk mat — the one dark surface */
+  --color-blotter-ink: #f3efe3;
 
   /* callout families */
-  --color-keyidea: #2743e6; /* blue */
-  --color-keyidea-bg: #e9edff;
-  --color-tip: #2f8f2f; /* green */
-  --color-tip-bg: #eafaea;
-  --color-mistake: #d63a2f; /* red */
-  --color-mistake-bg: #fdecec;
-  --color-example: #b45309; /* amber */
-  --color-example-bg: #fdf4e3;
+  --color-keyidea: #2443d6;
+  --color-keyidea-bg: #e8ecfd;
+  --color-tip: #2c8a35;
+  --color-tip-bg: #e9f8e4;
+  --color-mistake: #cf3328; /* red pen */
+  --color-mistake-bg: #fdebe8;
+  --color-example: #b0570c;
+  --color-example-bg: #fdf3e1;
 
-  --color-formula-bg: #16150f; /* ink — dark formula plates */
-  --color-formula-ink: #f8fafc;
+  --color-formula-bg: #1c1b16;
+  --color-formula-ink: #f8f6ef;
 
-  --font-heb: var(--font-heb), "Heebo", "Assistant", system-ui, sans-serif;
+  --font-heb: "Heebo", "Assistant", system-ui, sans-serif;
+  --font-display: "Frank Ruhl Libre", "Heebo", "Times New Roman", serif;
+  --font-hand: "Gveret Levin", "Heebo", cursive;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
@@ -41,11 +184,11 @@
    so overriding at :root re-skins every utility. Keep both blocks in sync. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-canvas: #010409;
-    --color-paper: #0d1117;
-    --color-ink: #e6edf3;
-    --color-muted: #8b949e;
-    --color-lines: #30363d;
+    --color-canvas: #11130f;
+    --color-paper: #1a1c17;
+    --color-ink: #ece7d8;
+    --color-muted: #a29e8f;
+    --color-lines: #34362e;
     --color-navy: #7aa2f7;
     --color-orange: #f0954a;
     --color-lime: #c2ec3a;
@@ -58,15 +201,17 @@
     --color-tip-bg: #0c1f15;
     --color-mistake-bg: #1f0e0d;
     --color-example-bg: #1f1709;
-    --color-formula-bg: #0a0f17;
+    --color-formula-bg: #0a0c09;
+    --color-graphite: #7c786b;
+    --color-hl: #e8c93a;
   }
 }
 :root[data-theme="dark"] {
-  --color-canvas: #010409;
-  --color-paper: #0d1117;
-  --color-ink: #e6edf3;
-  --color-muted: #8b949e;
-  --color-lines: #30363d;
+  --color-canvas: #11130f;
+  --color-paper: #1a1c17;
+  --color-ink: #ece7d8;
+  --color-muted: #a29e8f;
+  --color-lines: #34362e;
   --color-navy: #7aa2f7;
   --color-orange: #f0954a;
   --color-lime: #c2ec3a;
@@ -79,7 +224,9 @@
   --color-tip-bg: #0c1f15;
   --color-mistake-bg: #1f0e0d;
   --color-example-bg: #1f1709;
-  --color-formula-bg: #0a0f17;
+  --color-formula-bg: #0a0c09;
+  --color-graphite: #7c786b;
+  --color-hl: #e8c93a;
 }
 
 html,
@@ -363,16 +510,22 @@ a,
 
 /* Card: thick ink border, generous radius, hard (blur-free) drop shadow. */
 .nb-card {
-  border: 2px solid var(--color-ink);
-  border-radius: 22px;
+  /* A sheet of paper with a second sheet peeking out underneath — the
+     offset "shadow" is an outlined page, not a slab. */
+  border: 1.5px solid var(--color-ink);
+  border-radius: 14px;
   background: var(--color-paper);
-  box-shadow: 5px 6px 0 0 var(--color-ink);
+  box-shadow:
+    4px 5px 0 -1.5px var(--color-paper),
+    4px 5px 0 0 var(--color-ink);
 }
 .nb-card-sm {
-  border: 2px solid var(--color-ink);
-  border-radius: 16px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 11px;
   background: var(--color-paper);
-  box-shadow: 3px 4px 0 0 var(--color-ink);
+  box-shadow:
+    3px 3px 0 -1.5px var(--color-paper),
+    3px 3px 0 0 var(--color-ink);
 }
 /* Interactive lift — nudges toward the shadow, deepening it. */
 .nb-hover {
@@ -381,17 +534,20 @@ a,
     box-shadow 140ms ease;
 }
 .nb-hover:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 7px 8px 0 0 var(--color-ink);
+  transform: translate(-1px, -2px);
+  box-shadow:
+    6px 8px 0 -1.5px var(--color-paper),
+    6px 8px 0 0 var(--color-ink);
 }
 
 /* Dark hero plate ("מה נשאר להיום?"). */
 .nb-hero-dark {
-  background: #17160f;
-  color: #f1eee4;
-  border: 2px solid var(--color-ink);
-  border-radius: 26px;
-  box-shadow: 6px 7px 0 0 var(--color-ink);
+  /* The green desk mat — the only dark surface in the product. */
+  background: var(--color-blotter);
+  color: var(--color-blotter-ink);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 16px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 10px 24px -14px rgb(0 0 0 / 0.45);
 }
 
 /* Pills & tags — outlined, bold, rounded-full. */
@@ -399,10 +555,10 @@ a,
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border: 2px solid var(--color-ink);
+  border: 1.5px solid var(--color-ink);
   border-radius: 9999px;
   background: var(--color-paper);
-  padding: 0.2rem 0.7rem;
+  padding: 0.18rem 0.65rem;
   font-weight: 700;
   line-height: 1.1;
   color: var(--color-ink);
@@ -412,7 +568,7 @@ a,
   color: var(--color-lime-ink);
 }
 .nb-pill-blue {
-  background: #2743e6; /* fixed brand blue — keeps white text legible in dark mode */
+  background: #2443d6;
   color: #fff;
 }
 
@@ -422,13 +578,13 @@ a,
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 13px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 10px;
   background: var(--color-paper);
   color: var(--color-ink);
   padding: 0.55rem 1rem;
   font-weight: 800;
-  box-shadow: 3px 4px 0 0 var(--color-ink);
+  box-shadow: 2px 3px 0 0 var(--color-ink);
   transition:
     transform 100ms ease,
     box-shadow 100ms ease,
@@ -438,11 +594,11 @@ a,
   filter: brightness(0.97);
 }
 .nb-btn:not(:disabled):active {
-  transform: translate(3px, 4px);
+  transform: translate(2px, 3px);
   box-shadow: 0 0 0 0 var(--color-ink);
 }
 .nb-btn-primary {
-  background: #2743e6; /* fixed brand blue — keeps white text legible in dark mode */
+  background: #2443d6; /* fixed ballpoint blue — white text stays legible in dark mode */
   color: #fff;
 }
 .nb-btn-lime {
@@ -552,11 +708,11 @@ a,
 .nb-btn-xl {
   padding: 0.85rem 1.6rem;
   font-size: 1.05rem;
-  border-radius: 16px;
-  box-shadow: 4px 5px 0 0 var(--color-ink);
+  border-radius: 12px;
+  box-shadow: 3px 4px 0 0 var(--color-ink);
 }
 .nb-btn-xl:not(:disabled):active {
-  transform: translate(4px, 5px);
+  transform: translate(3px, 4px);
 }
 
 /* Rotated "sticker" badge — the one place a tilt is allowed. */
@@ -716,4 +872,281 @@ a,
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   padding-inline: 0.08em;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   STUDY DESK — the material language. Every mark here stands for a real
+   instrument a student uses, and each one means the same thing everywhere:
+     .hl / .hl-*      highlighter  (green = mastered, yellow = developing,
+                                    orange/pink = needs a refresh)
+     .pen-*           red pen      (a mistake, a weak topic)
+     .pencil          graphite     (not opened yet / not enough evidence)
+     .sheet / .tab    paper + index tabs (topics, sections)
+     .sticky-note     sticky note  (the one next step)
+     .margin-note     handwriting  (a short human aside, never a slogan)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:where(h1, h2, .font-display):not(:where(.cheatsheet, .cs-page, .deck-slide) *) {
+  font-family: var(--font-display);
+  letter-spacing: -0.005em;
+}
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+/* The desk: a faint wood-free grain made of two soft noise-like gradients. */
+.desk {
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in oklab, var(--color-paper) 35%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in oklab, var(--color-ink) 5%, transparent), transparent 65%);
+}
+
+/* A loose sheet: thin ink edge, soft cast shadow, optional ruling. */
+.sheet {
+  position: relative;
+  background: var(--color-paper);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 6px 14px 14px 14px;
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--color-ink) 12%, transparent), 0 14px 26px -18px rgb(0 0 0 / 0.35);
+}
+.ruled {
+  /* red margin line on the start side + faint ruling (RTL pages by default) */
+  --margin-line: color-mix(in oklab, var(--color-mistake) 45%, transparent);
+  background-image:
+    linear-gradient(to left, transparent 2.6rem, var(--margin-line) 2.6rem, var(--margin-line) calc(2.6rem + 1.5px), transparent calc(2.6rem + 1.5px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 1.62rem, color-mix(in oklab, var(--color-lines) 70%, transparent) 1.62rem, color-mix(in oklab, var(--color-lines) 70%, transparent) calc(1.62rem + 1px));
+}
+:where([dir="ltr"]) .ruled {
+  background-image:
+    linear-gradient(to right, transparent 2.6rem, var(--margin-line) 2.6rem, var(--margin-line) calc(2.6rem + 1.5px), transparent calc(2.6rem + 1.5px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 1.62rem, color-mix(in oklab, var(--color-lines) 70%, transparent) 1.62rem, color-mix(in oklab, var(--color-lines) 70%, transparent) calc(1.62rem + 1px));
+}
+
+/* Index tab sticking up from a sheet's top edge. Colour via --tab. */
+.tab {
+  --tab: var(--color-paper);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.85rem 0.3rem;
+  background: var(--tab);
+  border: 1.5px solid var(--color-ink);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+
+/* Highlighter: a slightly uneven stroke behind the words, wraps per line. */
+.hl,
+.hl-lime,
+.hl-orange,
+.hl-pink {
+  --hl-c: var(--color-hl);
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.12em,
+    color-mix(in oklab, var(--hl-c) 78%, transparent) 0.12em,
+    color-mix(in oklab, var(--hl-c) 92%, transparent) 55%,
+    color-mix(in oklab, var(--hl-c) 70%, transparent) calc(100% - 0.12em),
+    transparent calc(100% - 0.12em)
+  );
+  background-size: 100% 62%;
+  background-repeat: no-repeat;
+  background-position: 0 78%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.12em;
+}
+.hl-lime {
+  --hl-c: var(--color-lime);
+}
+.hl-orange {
+  --hl-c: #ffb35c;
+}
+.hl-pink {
+  --hl-c: var(--color-hl-pink);
+}
+
+/* Red pen: wavy underline + a loose hand-drawn ring. */
+.pen-underline {
+  text-decoration: underline wavy var(--color-mistake);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.28em;
+}
+.pen-ring {
+  position: relative;
+  isolation: isolate;
+}
+.pen-ring::after {
+  content: "";
+  position: absolute;
+  inset: -5px -7px;
+  border: 2px solid var(--color-mistake);
+  border-radius: 52% 46% 55% 44% / 58% 50% 52% 46%;
+  transform: rotate(-2.5deg);
+  pointer-events: none;
+}
+.pen-strike {
+  text-decoration: line-through var(--color-mistake) 2px;
+}
+
+/* Pencil: dashed graphite outline for anything not opened yet. */
+.pencil {
+  border-style: dashed !important;
+  border-color: var(--color-graphite) !important;
+}
+
+/* Sticky note — the one next step. */
+.sticky-note {
+  position: relative;
+  background: #fff3a3;
+  color: #1c1b16;
+  border: 1.5px solid #1c1b16;
+  border-radius: 3px 3px 12px 3px;
+  box-shadow: 0 12px 18px -14px rgb(0 0 0 / 0.55);
+  transform: rotate(-1.2deg);
+}
+.sticky-note::before {
+  /* a strip of tape */
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 64px;
+  height: 20px;
+  translate: -50% 0;
+  background: color-mix(in oklab, #ffffff 55%, transparent);
+  border: 1px solid rgb(0 0 0 / 0.12);
+  transform: rotate(2deg);
+}
+
+.margin-note {
+  font-family: var(--font-hand);
+  color: var(--color-navy);
+  font-size: 1.2em;
+  line-height: 1.15;
+}
+
+/* Status chip — the instrument decides the look, the label decides the text. */
+.status-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+}
+
+/* Ink-drawing motion: strokes draw in, sheets slide onto the desk. */
+@keyframes ink-draw {
+  from {
+    stroke-dashoffset: var(--len, 600);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ink-draw {
+  stroke-dasharray: var(--len, 600);
+  animation: ink-draw 700ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+/* A partial ring (dasharray set inline) that draws itself in. */
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--len, 0);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ring-draw {
+  animation: ring-draw 800ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-0.6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sheet-in {
+  animation: sheet-in 380ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+@keyframes hl-sweep {
+  from {
+    background-size: 0% 62%;
+  }
+  to {
+    background-size: 100% 62%;
+  }
+}
+.hl-sweep {
+  animation: hl-sweep 520ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+:where([dir="rtl"]) .hl-sweep {
+  background-position: 100% 78%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-draw,
+  .ring-draw,
+  .sheet-in,
+  .hl-sweep {
+    animation: none;
+  }
+  .ink-draw {
+    stroke-dasharray: none;
+  }
+}
+
+/* Interactive visuals: range input in the desk idiom. */
+.desk-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+}
+.desk-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+}
+.desk-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+}
+.desk-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: var(--color-lime);
+  border: 2px solid var(--color-ink);
+}
+.desk-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--color-lime);
+  border: 2px solid var(--color-ink);
+}
+
+/* Highlighter at night: a softer stroke so light ink stays readable on it. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.hl, .hl-lime, .hl-orange, .hl-pink) {
+    background-image: linear-gradient(100deg, transparent 0.12em, color-mix(in oklab, var(--hl-c) 34%, transparent) 0.12em, color-mix(in oklab, var(--hl-c) 40%, transparent) 55%, color-mix(in oklab, var(--hl-c) 30%, transparent) calc(100% - 0.12em), transparent calc(100% - 0.12em));
+  }
+}
+:root[data-theme="dark"] :is(.hl, .hl-lime, .hl-orange, .hl-pink) {
+  background-image: linear-gradient(100deg, transparent 0.12em, color-mix(in oklab, var(--hl-c) 34%, transparent) 0.12em, color-mix(in oklab, var(--hl-c) 40%, transparent) 55%, color-mix(in oklab, var(--hl-c) 30%, transparent) calc(100% - 0.12em), transparent calc(100% - 0.12em));
 }

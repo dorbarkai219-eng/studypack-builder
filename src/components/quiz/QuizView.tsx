@@ -1,46 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { CoursePack, QuizQuestion } from "@/lib/coursepack/schema";
-import { makeLabels } from "@/lib/i18n/labels";
 import { questionBlockId } from "@/lib/learner/topics";
-import { hasSeen, newEventId, recordEvents, tagError, loadLearner } from "@/lib/learner/store";
-import type { ErrorType } from "@/lib/learner/types";
-import { ERROR_EN, ERROR_HE } from "@/lib/learner/plan";
-import { OriginBadge } from "@/components/learn/OriginBadge";
-
-/** Build + persist one quiz answer as a learning event; returns its id. */
-function recordQuizAnswer(
-  pack: CoursePack,
-  q: QuizQuestion,
-  score: number,
-  selfRated: boolean,
-  shownAt: number,
-): string {
-  const id = newEventId();
-  const now = Date.now();
-  recordEvents(pack.course.id, [
-    {
-      id,
-      packId: pack.course.id,
-      ts: now,
-      kind: "quiz",
-      itemId: q.id,
-      blockId: questionBlockId(pack, q),
-      score,
-      assisted: false,
-      selfRated,
-      novel: !hasSeen(pack.course.id, q.id),
-      timed: false,
-      durationMs: shownAt ? now - shownAt : undefined,
-    },
-  ]);
-  return id;
-}
-
-/** Error causes a student can tag in one tap after a miss (spec §10). */
-const QUICK_CAUSES: ErrorType[] = ["concept", "misread", "prerequisite", "formula", "guess", "time"];
+import { loadLearner } from "@/lib/learner/store";
+import { QuestionCard, type AnswerResult } from "@/components/practice/QuestionCard";
+import { PracticeSummary } from "@/components/practice/PracticeSummary";
+import { Icon } from "@/components/ui/Icon";
 
 /**
  * Pick the session's questions from the URL (read client-side so the page
@@ -78,20 +45,21 @@ function selectQuestions(pack: CoursePack, search: string): { qs: QuizQuestion[]
 }
 
 /**
- * QuizView — a self-checkable exam quiz (no AI, no cost). `choice` questions
- * (multiple-choice + true/false) grade instantly against the stored answer
- * with ✓/✗ + explanation; `open` questions reveal the model answer for
- * flashcard-style self-rating. Progress + score tracked in component state.
+ * QuizView — practice on exam paper. One question at a time on a ruled
+ * sheet; every answer lands in the learner log (QuestionCard), and the
+ * session ends in a per-topic picture with direct ways back into practice
+ * (PracticeSummary). Question selection comes from the URL (see above).
  */
 export function QuizView({ pack }: { pack: CoursePack }) {
-  const t = makeLabels(pack.course.outputLanguage);
   const dir = pack.course.direction;
   const isHe = pack.course.outputLanguage === "he";
+  const L = (he: string, en: string) => (isHe ? he : en);
   const [questions, setQuestions] = useState<QuizQuestion[]>(pack.quiz);
   const [sessionLabel, setSessionLabel] = useState<string | null>(null);
-  const shownAt = useRef<number>(0);
-  const [lastEventId, setLastEventId] = useState<string | null>(null);
-  const [cause, setCause] = useState<ErrorType | null>(null);
+  const [i, setI] = useState(0);
+  const [results, setResults] = useState<AnswerResult[]>([]);
+  const [finished, setFinished] = useState(false);
+  const [run, setRun] = useState(0);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -101,272 +69,78 @@ export function QuizView({ pack }: { pack: CoursePack }) {
   }, [pack]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  const [i, setI] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [revealed, setRevealed] = useState(false);
-  const [score, setScore] = useState(0);
-  const [answered, setAnswered] = useState(0);
-  const [finished, setFinished] = useState(false);
-
-  // Start the per-question clock whenever a new question is shown.
-  useEffect(() => {
-    shownAt.current = Date.now();
-  }, [i, questions]);
-
-  if (questions.length === 0) {
-    return (
-      <main dir={dir} lang={pack.course.language} className="mx-auto max-w-2xl px-4 py-10">
-        <Link href="/" className="text-sm text-muted hover:text-ink" aria-label={t("back")}>
-          → {t("home")}
-        </Link>
-        <div className="nb-card mt-6 p-8 text-center">
-          <p className="m-0 text-base font-black text-ink">אין עדיין שאלות בוחן לקורס הזה.</p>
-        </div>
-      </main>
-    );
-  }
-
-  const q = questions[Math.min(i, questions.length - 1)];
   const total = questions.length;
-  const pct = Math.round((i / total) * 100);
+  const q = questions[Math.min(i, Math.max(0, total - 1))];
+  const done = finished ? total : i;
+  const right = results.filter((r) => r.correct).length;
 
-  /** Every answer becomes evidence in the learner model (single source of truth). */
-  function record(score: number, selfRated: boolean) {
-    const id = recordQuizAnswer(pack, q, score, selfRated, shownAt.current);
-    setLastEventId(id);
-    setCause(null);
-  }
-
-  function pickOption(idx: number) {
-    if (selected !== null) return;
-    setSelected(idx);
-    setAnswered((a) => a + 1);
-    if (idx === q.correct) setScore((s) => s + 1);
-    record(idx === q.correct ? 1 : 0, false);
-  }
-
-  function pickCause(c: ErrorType) {
-    if (!lastEventId) return;
-    const next = cause === c ? null : c;
-    setCause(next);
-    tagError(pack.course.id, lastEventId, next ?? undefined);
-  }
-
-  function advance() {
-    setSelected(null);
-    setRevealed(false);
-    setCause(null);
+  function next() {
     if (i + 1 >= total) setFinished(true);
     else setI((n) => n + 1);
   }
-
-  function selfMark(knew: boolean) {
-    record(knew ? 1 : 0, true);
-    setAnswered((a) => a + 1);
-    if (knew) setScore((s) => s + 1);
-    advance();
-  }
-
   function restart() {
     setI(0);
-    setSelected(null);
-    setRevealed(false);
-    setScore(0);
-    setAnswered(0);
+    setResults([]);
     setFinished(false);
+    setRun((n) => n + 1);
   }
 
   return (
-    <div dir={dir} lang={pack.course.language} className="flex min-h-dvh flex-col bg-canvas">
-      {/* progress */}
-      <div className="h-2 flex-none bg-lines">
-        <div
-          className="h-full bg-navy transition-[width]"
-          style={{ width: `${finished ? 100 : pct}%` }}
-          role="progressbar"
-          aria-valuenow={finished ? 100 : pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        />
-      </div>
-
-      {/* toolbar */}
-      <div className="sticky top-0 z-10 flex flex-none flex-nowrap items-center gap-3 overflow-x-auto whitespace-nowrap border-b-2 border-ink bg-paper/95 px-4 py-2 backdrop-blur">
-        <Link href="/" className="shrink-0 text-sm text-muted hover:text-ink" aria-label={t("back")}>
-          →
-        </Link>
-        <div className="me-auto shrink-0">
-          <h1 className="m-0 text-sm font-black text-navy">
-            {pack.course.title} · {t("quiz")}
-          </h1>
-          {!finished && (
-            <p className="m-0 text-xs text-muted">
-              {sessionLabel ? `${sessionLabel} · ` : ""}
-              {i + 1} / {total} · {t("score")}: {score}/{answered}
-            </p>
+    <div dir={dir} lang={pack.course.language} className="desk flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-10 border-b-[1.5px] border-ink bg-canvas/95 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl flex-nowrap items-center gap-3 overflow-x-auto whitespace-nowrap px-4 py-2">
+          <Link href={`/learn/${pack.course.id}`} className="shrink-0 text-muted hover:text-ink" aria-label={L("חזרה למפת החומר", "Back to the material map")}>
+            <Icon name="map" size={20} />
+          </Link>
+          <div className="me-auto min-w-0 shrink-0">
+            <h1 className="m-0 text-base font-black leading-tight text-ink">{sessionLabel ?? L("תרגול", "Practice")}</h1>
+            <p className="m-0 text-xs text-muted">{pack.course.title}</p>
+          </div>
+          {total > 0 && !finished && (
+            <span className="shrink-0 font-mono text-xs font-bold text-ink">
+              <bdi dir="ltr">
+                {right}/{results.length} ✓
+              </bdi>
+            </span>
           )}
+          <Link href={`/cheatsheet/${pack.course.id}`} className="nb-btn shrink-0 px-2.5 py-1 text-xs">
+            <Icon name="formula" size={14} /> {L("דף נוסחאות", "Cheat sheet")}
+          </Link>
         </div>
-        <Link href={`/learn/${pack.course.id}`} className="nb-btn nb-btn-primary shrink-0 px-2.5 py-1 text-xs">
-          {isHe ? "מרכז הלמידה" : "Learning center"}
-        </Link>
-        <Link href={`/flashcards/${pack.course.id}`} className="nb-btn nb-btn-lime shrink-0 px-2.5 py-1 text-xs">
-          {t("flashcards")}
-        </Link>
-        <Link href={`/cheatsheet/${pack.course.id}`} className="nb-btn shrink-0 px-2.5 py-1 text-xs">
-          {t("cheatSheet")}
-        </Link>
-      </div>
-
-      {/* stage */}
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-4">
-        {finished ? (
-          <div className="nb-card animate-fade-in-up w-full max-w-md p-8 text-center">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border-2 border-ink bg-lime text-3xl">
-              {score / total >= 0.7 ? "🎉" : "💪"}
-            </div>
-            <p className="m-0 mt-3 text-xl font-black text-ink">{t("quizDone")}</p>
-            <p className="m-0 mt-1 text-sm text-muted">
-              {t("score")}: <span className="font-mono font-bold text-navy">{score}</span> / {total}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              <button type="button" onClick={restart} className="nb-btn nb-btn-primary px-4 py-2 text-sm">
-                {t("studyAgain")}
-              </button>
-              <Link href={`/learn/${pack.course.id}`} className="nb-btn nb-btn-lime px-4 py-2 text-sm">
-                {isHe ? "מה עכשיו? ←" : "What next? →"}
-              </Link>
-              <Link href={`/cheatsheet/${pack.course.id}`} className="nb-btn px-4 py-2 text-sm">
-                {t("cheatSheet")}
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="w-full max-w-xl">
-            <div className="nb-card p-5">
-              <div className="flex flex-wrap items-center gap-2">
-                {q.topic && (
-                  <span className="nb-pill nb-pill-blue text-[11px]">{q.topic}</span>
-                )}
-                <OriginBadge origin={q.origin} isHe={isHe} />
-              </div>
-              <p className="m-0 mt-3 text-lg font-bold leading-snug text-ink">{q.prompt}</p>
-
-              {/* choice question */}
-              {q.kind === "choice" && (
-                <div className="mt-4 grid gap-2">
-                  {q.options.map((opt, idx) => {
-                    const isCorrect = idx === q.correct;
-                    const isChosen = idx === selected;
-                    const decided = selected !== null;
-                    const tone = !decided
-                      ? "border-ink bg-paper hover:bg-canvas"
-                      : isCorrect
-                        ? "border-tip bg-tip-bg text-tip"
-                        : isChosen
-                          ? "border-mistake bg-mistake-bg text-mistake"
-                          : "border-lines bg-paper text-muted";
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => pickOption(idx)}
-                        disabled={decided}
-                        className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-start text-sm font-semibold transition-colors ${tone}`}
-                      >
-                        <span
-                          aria-hidden
-                          className="grid h-5 w-5 flex-none place-items-center rounded-md border-2 border-current text-[11px]"
-                        >
-                          {decided && isCorrect ? "✓" : decided && isChosen ? "✗" : String.fromCharCode(0x5d0 + idx)}
-                        </span>
-                        <span className="min-w-0 flex-1 text-ink">{opt}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* open question */}
-              {q.kind === "open" && (
-                <div className="mt-4">
-                  {!revealed ? (
-                    <button
-                      type="button"
-                      onClick={() => setRevealed(true)}
-                      className="nb-btn nb-btn-primary w-full py-2.5 text-sm"
-                    >
-                      {t("showAnswer")}
-                    </button>
-                  ) : (
-                    <div className="rounded-xl border-2 border-ink bg-canvas p-3 text-sm leading-relaxed text-ink">
-                      {q.answer}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* explanation after a choice is decided */}
-              {q.kind === "choice" && selected !== null && (
-                <div
-                  className={`mt-3 rounded-xl border-s-4 px-3 py-2 text-sm ${
-                    selected === q.correct
-                      ? "border-tip bg-tip-bg"
-                      : "border-mistake bg-mistake-bg"
-                  }`}
-                >
-                  <span
-                    className={`font-black ${selected === q.correct ? "text-tip" : "text-mistake"}`}
-                  >
-                    {selected === q.correct ? t("correct") : t("incorrect")}{" "}
-                  </span>
-                  <span className="text-ink">{q.answer}</span>
-                </div>
-              )}
-
-              {/* one-tap error diagnosis after a miss — feeds the learner model */}
-              {q.kind === "choice" && selected !== null && selected !== q.correct && (
-                <div className="mt-3" role="group" aria-label={isHe ? "סיבת הטעות" : "Cause of the mistake"}>
-                  <p className="m-0 text-xs font-bold text-muted">
-                    {isHe ? "למה לדעתך טעית? (לא חובה — עוזר לכוון את התרגול)" : "Why do you think you missed it? (optional)"}
-                  </p>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {QUICK_CAUSES.map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => pickCause(c)}
-                        aria-pressed={cause === c}
-                        className={`nb-pill text-[11px] ${cause === c ? "nb-pill-blue" : ""}`}
-                      >
-                        {isHe ? ERROR_HE[c] : ERROR_EN[c]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* footer actions */}
-            <div className="mt-4 flex items-center justify-end gap-2">
-              {q.kind === "choice" && selected !== null && (
-                <button type="button" onClick={advance} className="nb-btn nb-btn-primary px-5 py-2 text-sm">
-                  {i + 1 >= total ? t("quizDone") : t("next")} ←
-                </button>
-              )}
-              {q.kind === "open" && revealed && (
-                <>
-                  <button type="button" onClick={() => selfMark(false)} className="nb-btn nb-btn-orange px-4 py-2 text-sm">
-                    {t("missedIt")}
-                  </button>
-                  <button type="button" onClick={() => selfMark(true)} className="nb-btn nb-btn-lime px-4 py-2 text-sm">
-                    {t("gotIt")} ✓
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
+        {total > 0 && (
+          <ol className="mx-auto flex max-w-3xl list-none gap-1 px-4 pb-2" aria-label={L("התקדמות", "Progress")}>
+            {questions.map((x, k) => {
+              const r = results.find((y) => y.qid === x.id);
+              return (
+                <li
+                  key={x.id}
+                  className={`h-1.5 flex-1 rounded-full ${r ? (r.correct ? "bg-lime ring-1 ring-ink" : "bg-mistake") : k === done ? "bg-ink" : "bg-lines"}`}
+                  aria-label={r ? (r.correct ? L("נכון", "correct") : L("שגוי", "wrong")) : k === done ? L("השאלה הנוכחית", "current question") : L("עוד לא נענתה", "not answered")}
+                />
+              );
+            })}
+          </ol>
         )}
-      </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8">
+        {total === 0 ? (
+          <PracticeSummary pack={pack} results={[]} />
+        ) : finished ? (
+          <PracticeSummary pack={pack} results={results} onRestart={restart} />
+        ) : (
+          <QuestionCard
+            key={`${run}-${q.id}`}
+            pack={pack}
+            q={q}
+            index={i}
+            total={total}
+            onAnswered={(r) => setResults((rs) => [...rs, r])}
+            onNext={next}
+            nextLabel={i + 1 >= total ? L("לסיכום", "To the summary") : undefined}
+          />
+        )}
+      </main>
     </div>
   );
 }

@@ -131,6 +131,25 @@ export const PracticeItemSchema = z.object({
 });
 export type PracticeItem = z.infer<typeof PracticeItemSchema>;
 
+export const VisualKind = z.enum([
+  "price-yield",
+  "pull-to-par",
+  "spot-forward",
+  "compounding",
+  "reinvestment",
+  "concept-web",
+]);
+export type VisualKind = z.infer<typeof VisualKind>;
+
+export const VisualSchema = z.object({
+  kind: VisualKind,
+  /** Starting values for the model's controls (e.g. coupon, years, yield). */
+  params: z.record(z.string(), z.number()).default({}),
+  /** What the visual's defaults reproduce, e.g. "the worked example above". */
+  note: z.string().optional(),
+});
+export type Visual = z.infer<typeof VisualSchema>;
+
 export const BlockSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -153,6 +172,13 @@ export const BlockSchema = z.object({
   practiceItems: z.array(PracticeItemSchema).default([]),
   /** Knowledge-graph edges (Knowledge Map + Learning Tunnel re-routing). */
   prerequisites: z.array(PrerequisiteSchema).default([]),
+  /**
+   * Which interactive illustration the study screen shows for this topic.
+   * Quantitative kinds are live models the student manipulates; anything
+   * else falls back to a concept web built from the block's own concepts
+   * and prerequisite edges.
+   */
+  visual: VisualSchema.optional(),
 });
 export type Block = z.infer<typeof BlockSchema>;
 

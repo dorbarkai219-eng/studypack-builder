@@ -27,3 +27,48 @@ export function masteryColor(m: number | null): string {
 }
 
 export const truncate = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+/**
+ * Status → desk instrument. The same instrument always means the same
+ * thing: green highlighter = mastered, yellow = developing, orange =
+ * needs a refresh, red pen = weak, pencil dashes = not opened / too little.
+ */
+export const INSTRUMENT: Record<TopicStatus, { mark: string; tab: string; fill: string; he: string; en: string }> = {
+  mastered: { mark: "hl-lime", tab: "var(--color-lime)", fill: "var(--color-lime)", he: "מסומן בירוק", en: "green highlighter" },
+  developing: { mark: "hl", tab: "var(--color-hl)", fill: "var(--color-hl)", he: "בסימון צהוב", en: "yellow highlighter" },
+  fading: { mark: "hl-orange", tab: "#ffb35c", fill: "#ffb35c", he: "דהה — לרענן", en: "fading" },
+  weak: { mark: "pen-underline", tab: "var(--color-mistake)", fill: "var(--color-mistake)", he: "סימון אדום", en: "red pen" },
+  insufficient: { mark: "", tab: "var(--color-paper)", fill: "var(--color-graphite)", he: "בעיפרון", en: "pencil" },
+  unexplored: { mark: "", tab: "var(--color-paper)", fill: "var(--color-graphite)", he: "עוד לא נפתח", en: "not opened" },
+};
+
+/** Paper layers under a topic card = how much evidence we have. */
+export const LAYERS: Record<Confidence, number> = { none: 0, low: 1, medium: 2, high: 3 };
+
+/**
+ * The one thing to do when a student taps a topic — straight to the
+ * action, no intermediate panel. Mirrors the orchestrator's reasoning in
+ * plain rules so the map stays predictable.
+ */
+export function topicAction(
+  packId: string,
+  t: { blockId: string; status: TopicStatus },
+  hasQuestions: boolean,
+): { href: string; he: string; en: string } {
+  const study = `/study/${packId}/${t.blockId}`;
+  const drill = `/quiz/${packId}?block=${t.blockId}`;
+  switch (t.status) {
+    case "unexplored":
+      return { href: study, he: "לפתוח וללמוד", en: "Open and learn" };
+    case "insufficient":
+      return hasQuestions ? { href: drill, he: "עוד כמה שאלות", en: "A few more questions" } : { href: study, he: "להמשיך ללמוד", en: "Keep learning" };
+    case "weak":
+      return { href: study, he: "לחזור להסבר ולתרגל", en: "Re-learn, then practise" };
+    case "fading":
+      return hasQuestions ? { href: drill, he: "רענון קצר", en: "Quick refresh" } : { href: study, he: "רענון", en: "Refresh" };
+    case "developing":
+      return hasQuestions ? { href: drill, he: "לתרגל עוד", en: "Practise more" } : { href: study, he: "להעמיק", en: "Go deeper" };
+    case "mastered":
+      return hasQuestions ? { href: drill, he: "לשמור על חדות", en: "Keep it sharp" } : { href: study, he: "לעבור על החומר", en: "Review" };
+  }
+}
